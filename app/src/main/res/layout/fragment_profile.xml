@@ -17,7 +17,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingBottom="28dp">
-        
+
         <!-- 用户卡 -->
         <LinearLayout
             android:layout_width="match_parent"
