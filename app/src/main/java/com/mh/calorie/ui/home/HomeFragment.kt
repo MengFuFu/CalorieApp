@@ -7,7 +7,6 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.mh.calorie.R
-import com.mh.calorie.data.temp.TempFoodLogRepository
 import com.mh.calorie.data.temp.TempSportRecordRepository
 import com.mh.calorie.data.temp.TempTargetRepository
 import com.mh.calorie.databinding.FragmentHomeBinding
@@ -16,12 +15,20 @@ import java.time.LocalDate
 import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.roundToInt
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.mh.calorie.core.domain.repository.FoodLogRepository
+import com.mh.calorie.core.model.FoodLog
+import com.mh.calorie.core.model.ofDate
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class HomeFragment : Fragment(R.layout.fragment_home) {
 
     @Inject
-    lateinit var foodRepo: TempFoodLogRepository
+    lateinit var foodRepo: FoodLogRepository
+    private var allLogs: List<FoodLog> = emptyList()
     @Inject
     lateinit var sportRepo: TempSportRecordRepository
     @Inject
@@ -41,6 +48,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         bindClicks()
         render()
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                foodRepo.observeAll().collect { snapshot ->
+                    allLogs = snapshot
+                    render()
+                }
+            }
+        }
     }
 
     /** 从食物库/运动库返回时会重新可见，这里刷一次，保证数字是最新的 */
@@ -60,7 +75,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val today = LocalDate.now()
 
         // 当日食物：热量 + 三大宏量都在 FoodLog 里按份数算好了
-        val logs = foodRepo.ofDate(today)
+        val logs = allLogs.ofDate(today)
         val intake = logs.sumOf { it.kcal.toDouble() }.toFloat()
         val carb = logs.sumOf { it.carbGram.toDouble() }.toFloat()
         val protein = logs.sumOf { it.proteinGram.toDouble() }.toFloat()

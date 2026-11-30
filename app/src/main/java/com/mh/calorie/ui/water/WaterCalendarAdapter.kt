@@ -1,5 +1,7 @@
 package com.mh.calorie.ui.water
 
+import com.mh.calorie.core.designsystem.R as DsR
+
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -51,20 +53,20 @@ class WaterCalendarAdapter(
                 cell.isToday -> {
                     binding.tvDay.text = ContextCompat.getString(context, R.string.water_today_mark)
                     binding.tvDay.setBackgroundResource(R.drawable.bg_today_circle)
-                    binding.tvDay.setTextColor(ContextCompat.getColor(context, R.color.water_blue))
+                    binding.tvDay.setTextColor(ContextCompat.getColor(context, DsR.color.water_blue))
                     binding.tvDay.setTextSize(13f)
                 }
                 !cell.enabled -> {
                     // 未来日期：数字置灰、水杯不画、点击无效
                     binding.tvDay.text = cell.day.toString()
                     binding.tvDay.background = null
-                    binding.tvDay.setTextColor(ContextCompat.getColor(context, R.color.text_tertiary))
+                    binding.tvDay.setTextColor(ContextCompat.getColor(context, DsR.color.text_tertiary))
                     binding.tvDay.setTextSize(15f)
                 }
                 else -> {
                     binding.tvDay.text = cell.day.toString()
                     binding.tvDay.background = null
-                    binding.tvDay.setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+                    binding.tvDay.setTextColor(ContextCompat.getColor(context, DsR.color.text_primary))
                     binding.tvDay.setTextSize(15f)
                 }
             }

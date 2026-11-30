@@ -1,6 +1,6 @@
-package com.mh.calorie.data.temp
+﻿package com.mh.calorie.data.temp
 
-import com.mh.calorie.core.domain.model.WeightRecord
+import com.mh.calorie.core.model.WeightRecord
 import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.inject.Inject

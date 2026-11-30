@@ -1,5 +1,7 @@
 package com.mh.calorie.common
 
+import com.mh.calorie.core.designsystem.R as DsR
+
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -22,7 +24,7 @@ class InfoDialogFragment : DialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // 宽度、背景、标题栏全部交给主题，避免 setLayout 被 windowMinWidth 覆盖
-        setStyle(STYLE_NO_TITLE, R.style.Theme_Momo_Dialog)
+        setStyle(STYLE_NO_TITLE, DsR.style.Theme_Momo_Dialog)
     }
 
     override fun onCreateView(

@@ -92,7 +92,7 @@
                     android:textSize="15sp" />
             </LinearLayout>
 
-            <com.mh.calorie.ui.widget.DashedDividerView
+            <com.mh.calorie.core.designsystem.widget.DashedDividerView
                 android:layout_width="match_parent"
                 android:layout_height="1dp" />
 
@@ -134,7 +134,7 @@
                     android:textSize="15sp" />
             </LinearLayout>
 
-            <com.mh.calorie.ui.widget.DashedDividerView
+            <com.mh.calorie.core.designsystem.widget.DashedDividerView
                 android:layout_width="match_parent"
                 android:layout_height="1dp" />
 
@@ -176,7 +176,7 @@
                     android:textSize="15sp" />
             </LinearLayout>
 
-            <com.mh.calorie.ui.widget.DashedDividerView
+            <com.mh.calorie.core.designsystem.widget.DashedDividerView
                 android:layout_width="match_parent"
                 android:layout_height="1dp" />
 
@@ -218,7 +218,7 @@
                     android:textSize="15sp" />
             </LinearLayout>
 
-            <com.mh.calorie.ui.widget.DashedDividerView
+            <com.mh.calorie.core.designsystem.widget.DashedDividerView
                 android:layout_width="match_parent"
                 android:layout_height="1dp" />
 
@@ -312,7 +312,7 @@
                     android:textSize="15sp" />
             </LinearLayout>
 
-            <com.mh.calorie.ui.widget.DashedDividerView
+            <com.mh.calorie.core.designsystem.widget.DashedDividerView
                 android:layout_width="match_parent"
                 android:layout_height="1dp" />
 
@@ -355,7 +355,7 @@
                     android:textSize="15sp" />
             </LinearLayout>
 
-            <com.mh.calorie.ui.widget.DashedDividerView
+            <com.mh.calorie.core.designsystem.widget.DashedDividerView
                 android:layout_width="match_parent"
                 android:layout_height="1dp" />
 

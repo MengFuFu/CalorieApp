@@ -1,11 +1,10 @@
-package com.mh.calorie.ui.weight.body
+﻿package com.mh.calorie.ui.weight.body
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.transition.Hold
 import com.mh.calorie.R
-import com.mh.calorie.core.domain.model.BodyPart
+import com.mh.calorie.core.model.BodyPart
 import com.mh.calorie.databinding.ItemBodyPartBinding
 import java.util.Locale
 

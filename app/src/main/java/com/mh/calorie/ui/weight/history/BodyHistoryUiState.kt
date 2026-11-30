@@ -1,6 +1,6 @@
-package com.mh.calorie.ui.weight.history
+﻿package com.mh.calorie.ui.weight.history
 
-import com.mh.calorie.core.domain.model.BodyPart
+import com.mh.calorie.core.model.BodyPart
 
 /** 卡片里的一行：时刻 + 部位 + 数值（部位名/图标由 Adapter 用 Context 解析，
  *  UiState 不持有 Context） */

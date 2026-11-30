@@ -1,4 +1,4 @@
-package com.mh.calorie.ui.water
+﻿package com.mh.calorie.ui.water
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -70,7 +70,7 @@ class WaterFragment : Fragment(R.layout.fragment_water) {
         }
     }
 
-    private fun render(all: List<com.mh.calorie.core.domain.model.WaterRecord>) {
+    private fun render(all: List<com.mh.calorie.core.model.WaterRecord>) {
         val dayRecords = all.filter { it.date == selectedDate }.sortedByDescending { it.recordedAt }
         val totalMl = dayRecords.sumOf { it.ml }
         val netMl = dayRecords.sumOf { it.netMl }
@@ -91,7 +91,7 @@ class WaterFragment : Fragment(R.layout.fragment_water) {
         renderRecords(dayRecords)
     }
 
-    private fun renderRecords(dayRecords: List<com.mh.calorie.core.domain.model.WaterRecord>) {
+    private fun renderRecords(dayRecords: List<com.mh.calorie.core.model.WaterRecord>) {
         binding.containerRecords.removeAllViews()
         val empty = dayRecords.isEmpty()
         binding.tvEmpty.isVisible = empty

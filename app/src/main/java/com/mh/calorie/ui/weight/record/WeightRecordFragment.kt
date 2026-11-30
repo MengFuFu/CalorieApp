@@ -1,11 +1,12 @@
 package com.mh.calorie.ui.weight.record
 
+import com.mh.calorie.core.designsystem.R as DsR
+
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.view.View
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -20,7 +21,7 @@ import com.mh.calorie.R
 import com.mh.calorie.common.InfoDialogFragment
 import com.mh.calorie.core.domain.bmi.BmiCalculator.category
 import com.mh.calorie.core.domain.bmi.BmiCategory
-import com.mh.calorie.core.domain.model.BodyPart
+import com.mh.calorie.core.model.BodyPart
 import com.mh.calorie.databinding.FragmentWeightRecordBinding
 import com.mh.calorie.databinding.ViewWeightBodyBinding
 import com.mh.calorie.databinding.ViewWeightRecordWeightBinding
@@ -32,7 +33,7 @@ import com.mh.calorie.ui.weight.body.BodyViewModel
 import com.mh.calorie.ui.weight.body.iconRes
 import com.mh.calorie.ui.weight.body.labelRes
 import com.mh.calorie.ui.weight.input.WeightInputSheet
-import com.mh.calorie.ui.widget.WeightChartView
+import com.mh.calorie.core.designsystem.widget.WeightChartView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
@@ -208,7 +209,7 @@ class WeightRecordFragment : Fragment(R.layout.fragment_weight_record) {
         binding.tvBmiTag.text = category.label
         binding.tvBmiTag.backgroundTintList =
             ContextCompat.getColorStateList(requireContext(), bmiSolidColor(category))
-        binding.tvBmiTag.setTextColor(ContextCompat.getColor(requireContext(), R.color.white))
+        binding.tvBmiTag.setTextColor(ContextCompat.getColor(requireContext(), DsR.color.white))
 
         binding.bmiScale.bmi = state.bmi
 
@@ -317,17 +318,17 @@ class WeightRecordFragment : Fragment(R.layout.fragment_weight_record) {
 
     /** 标签底色：四段色卡的同款实色，配白字 */
     private fun bmiSolidColor(category: BmiCategory): Int = when (category) {
-        BmiCategory.LOW -> R.color.bmi_low
-        BmiCategory.NORMAL -> R.color.bmi_normal
-        BmiCategory.OVERWEIGHT -> R.color.bmi_over
-        BmiCategory.OBESE -> R.color.bmi_obese
+        BmiCategory.LOW -> DsR.color.bmi_low
+        BmiCategory.NORMAL -> DsR.color.bmi_normal
+        BmiCategory.OVERWEIGHT -> DsR.color.bmi_over
+        BmiCategory.OBESE -> DsR.color.bmi_obese
     }
 
     private fun tagTextColor(category: BmiCategory): Int = when (category) {
-        BmiCategory.LOW -> R.color.accent_blue
-        BmiCategory.NORMAL -> R.color.brand_green_dark
-        BmiCategory.OVERWEIGHT -> R.color.accent_yellow_text
-        BmiCategory.OBESE -> R.color.state_error
+        BmiCategory.LOW -> DsR.color.accent_blue
+        BmiCategory.NORMAL -> DsR.color.brand_green_dark
+        BmiCategory.OVERWEIGHT -> DsR.color.accent_yellow_text
+        BmiCategory.OBESE -> DsR.color.state_error
     }
 
     /** 整数不显示小数位：52 而不是 52.0 */
@@ -344,9 +345,9 @@ class WeightRecordFragment : Fragment(R.layout.fragment_weight_record) {
 
     /** 体重上升=红，下降=绿，持平=灰 */
     private fun changedColor(v: Float): Int = when {
-        v > 0f -> R.color.state_error        // #FF5A5A
-        v < 0f -> R.color.brand_green_dark   // #4FA82F
-        else -> R.color.text_secondary
+        v > 0f -> DsR.color.state_error        // #FF5A5A
+        v < 0f -> DsR.color.brand_green_dark   // #4FA82F
+        else -> DsR.color.text_secondary
     }
 
     override fun onResume() {

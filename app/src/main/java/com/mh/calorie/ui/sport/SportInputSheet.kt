@@ -1,5 +1,7 @@
 package com.mh.calorie.ui.sport
 
+import com.mh.calorie.core.designsystem.R as DsR
+
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -143,8 +145,8 @@ class SportInputSheet : BottomSheetDialogFragment() {
 
     private fun renderUnits() {
         val ctx = requireContext()
-        val selected = ContextCompat.getColor(ctx, R.color.brand_green)
-        val normal = ContextCompat.getColor(ctx, R.color.text_tertiary)
+        val selected = ContextCompat.getColor(ctx, DsR.color.brand_green)
+        val normal = ContextCompat.getColor(ctx, DsR.color.text_tertiary)
 
         binding.tvUnit1.text = getString(SportUnit.MIN.labelRes)
         binding.tvUnit1.setTextColor(if (unit == SportUnit.MIN) selected else normal)

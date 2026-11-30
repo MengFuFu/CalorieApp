@@ -1,4 +1,4 @@
-package com.mh.calorie.ui.weight.body
+﻿package com.mh.calorie.ui.weight.body
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -12,7 +12,7 @@ import androidx.fragment.app.activityViewModels
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.mh.calorie.R
-import com.mh.calorie.core.domain.model.BodyPart
+import com.mh.calorie.core.model.BodyPart
 import com.mh.calorie.databinding.SheetBodyInputBinding
 import com.mh.calorie.databinding.ViewBodyInputRowBinding
 import com.mh.calorie.ui.weight.input.DateWheelSheet

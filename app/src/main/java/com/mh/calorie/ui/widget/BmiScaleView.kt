@@ -9,7 +9,7 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
-import com.mh.calorie.R
+import com.mh.calorie.core.designsystem.R as DsR
 import com.mh.calorie.core.domain.bmi.BmiCalculator
 import java.util.Locale
 
@@ -30,13 +30,13 @@ class BmiScaleView @JvmOverloads constructor(
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val markerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = ContextCompat.getColor(context, R.color.text_primary)
+        color = ContextCompat.getColor(context, DsR.color.text_primary)
         pathEffect = CornerPathEffect(dp(2f))   // 三个角各倒圆 2dp
     }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = 10f * resources.displayMetrics.scaledDensity
         textAlign = Paint.Align.CENTER
-        color = ContextCompat.getColor(context, R.color.text_secondary)   // 原来 text_tertiary(#BFBFBF)
+        color = ContextCompat.getColor(context, DsR.color.text_secondary)   // 原来 text_tertiary(#BFBFBF)
     }
 
     private val rect = RectF()
@@ -58,10 +58,10 @@ class BmiScaleView @JvmOverloads constructor(
         val radius = barH / 2f
 
         val segments: List<Triple<Float, Float, Int>> = listOf(
-            Triple(BmiCalculator.SCALE_MIN, BmiCalculator.LOW_MAX, R.color.bmi_low),
-            Triple(BmiCalculator.LOW_MAX, BmiCalculator.NORMAL_MAX, R.color.bmi_normal),
-            Triple(BmiCalculator.NORMAL_MAX, BmiCalculator.OVERWEIGHT_MAX, R.color.bmi_over),
-            Triple(BmiCalculator.OVERWEIGHT_MAX, BmiCalculator.SCALE_MAX, R.color.bmi_obese)
+            Triple(BmiCalculator.SCALE_MIN, BmiCalculator.LOW_MAX, DsR.color.bmi_low),
+            Triple(BmiCalculator.LOW_MAX, BmiCalculator.NORMAL_MAX, DsR.color.bmi_normal),
+            Triple(BmiCalculator.NORMAL_MAX, BmiCalculator.OVERWEIGHT_MAX, DsR.color.bmi_over),
+            Triple(BmiCalculator.OVERWEIGHT_MAX, BmiCalculator.SCALE_MAX, DsR.color.bmi_obese)
         )
 
         segments.forEach { (from, to, color) ->
@@ -75,7 +75,7 @@ class BmiScaleView @JvmOverloads constructor(
             val cx = xOf(bmi).coerceIn(dp(8f), width - dp(8f))
             val halfW = dp(7f)
             val pinH = dp(9f)
-            markerPaint.color = ContextCompat.getColor(context, R.color.text_primary)
+            markerPaint.color = ContextCompat.getColor(context, DsR.color.text_primary)
 
             marker.reset()
             // 上三角：尖朝下，插进色带上沿

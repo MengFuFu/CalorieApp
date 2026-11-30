@@ -1,7 +1,7 @@
-package com.mh.calorie.ui.weight.body
+﻿package com.mh.calorie.ui.weight.body
 
 import com.mh.calorie.R
-import com.mh.calorie.core.domain.model.BodyPart
+import com.mh.calorie.core.model.BodyPart
 
 /** 部位 → 文案。网格与面板共用，避免两处各写一份 when */
 fun BodyPart.labelRes(): Int = when (this) {

@@ -1,5 +1,7 @@
 package com.mh.calorie.ui.water
 
+import com.mh.calorie.core.designsystem.R as DsR
+
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -25,10 +27,10 @@ class WaterCupView @JvmOverloads constructor(
     private val cupPath = Path()
 
     private val emptyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.water_blue_surface)
+        color = ContextCompat.getColor(context, DsR.color.water_blue_surface)
     }
     private val waterPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.water_blue)
+        color = ContextCompat.getColor(context, DsR.color.water_blue)
     }
 
     fun setRatio(value: Float) {

@@ -1,4 +1,4 @@
-package com.mh.calorie.ui.sport
+﻿package com.mh.calorie.ui.sport
 
 import android.os.Bundle
 import android.view.View
@@ -13,8 +13,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.mh.calorie.R
-import com.mh.calorie.core.domain.model.CustomSport
-import com.mh.calorie.core.domain.model.SportDraft
+import com.mh.calorie.core.model.CustomSport
+import com.mh.calorie.core.model.SportDraft
 import com.mh.calorie.data.temp.TempCustomSportRepository
 import com.mh.calorie.data.temp.TempSportDraftRepository
 import com.mh.calorie.data.temp.TempSportRecordRepository

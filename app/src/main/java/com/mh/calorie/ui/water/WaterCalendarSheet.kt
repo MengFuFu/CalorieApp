@@ -1,5 +1,7 @@
 package com.mh.calorie.ui.water
 
+import com.mh.calorie.core.designsystem.R as DsR
+
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -44,7 +46,7 @@ class WaterCalendarSheet : DialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // 透明底 + 自定义进出场动画都由这个主题提供
-        setStyle(STYLE_NO_TITLE, R.style.Theme_Momo_TopSheet)
+        setStyle(STYLE_NO_TITLE, DsR.style.Theme_Momo_TopSheet)
     }
 
     override fun onCreateView(

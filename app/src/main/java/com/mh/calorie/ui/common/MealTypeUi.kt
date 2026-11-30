@@ -1,8 +1,8 @@
-package com.mh.calorie.ui.common
+﻿package com.mh.calorie.ui.common
 
 import androidx.annotation.StringRes
 import com.mh.calorie.R
-import com.mh.calorie.core.domain.model.MealType
+import com.mh.calorie.core.model.MealType
 
 /** 餐次 → 文案资源 */
 @get:StringRes

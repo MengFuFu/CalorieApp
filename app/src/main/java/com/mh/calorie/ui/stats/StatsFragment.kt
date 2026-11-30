@@ -1,5 +1,6 @@
-package com.mh.calorie.ui.stats
+﻿package com.mh.calorie.ui.stats
 
+import com.mh.calorie.core.designsystem.R as DsR
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.View
@@ -18,8 +19,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.datepicker.CalendarConstraints
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.mh.calorie.R
-import com.mh.calorie.core.domain.model.MealType
-import com.mh.calorie.data.temp.TempFoodLogRepository
+import com.mh.calorie.core.model.MealType
+import com.mh.calorie.core.domain.repository.FoodLogRepository
+import com.mh.calorie.core.model.FoodLog
+import com.mh.calorie.core.model.ofDate
+import com.mh.calorie.core.model.ofMeal
 import com.mh.calorie.data.temp.TempSportRecordRepository
 import com.mh.calorie.data.temp.TempWeightRepository
 import com.mh.calorie.databinding.FragmentStatsBinding
@@ -33,7 +37,6 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
-import kotlin.math.log
 import kotlin.math.roundToInt
 
 /** 统计页：上半天固定，饮食卡按餐次实时渲染 */
@@ -43,7 +46,8 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
     private val binding get() = _binding!!
 
     @Inject
-    lateinit var foodRepo: TempFoodLogRepository
+    lateinit var foodRepo: FoodLogRepository
+    private var allLogs: List<FoodLog> = emptyList()
     @Inject
     lateinit var weightRepo: TempWeightRepository
     @Inject
@@ -95,7 +99,11 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         // 仓库一变就重绘（食物库保存后回到这页能立刻看到）
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                foodRepo.logs.collect { renderFood() }
+                foodRepo.observeAll().collect { snapshot ->
+                    allLogs = snapshot
+                    renderFood()
+                    renderLife()
+                }
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
@@ -121,7 +129,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         tabs.forEach { (type, tab) ->
             val selected = type == meal
             tab.setBackgroundResource(if (selected) R.drawable.bg_stat_tab_selected else 0)
-            tab.setTextColor(color(if (selected) R.color.white else R.color.text_secondary))
+            tab.setTextColor(color(if (selected) DsR.color.white else DsR.color.text_secondary))
             tab.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
             tab.setOnClickListener {
                 if (meal == type) return@setOnClickListener
@@ -135,7 +143,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
     /** 上面的总量与三大宏量按「全天」统计；只有下面的食物卡片跟随餐次 tab */
     private fun renderFood() {
         // 全天合计：切换早/午/晚/加餐都不应该动
-        val dayLogs = foodRepo.ofDate(date)
+        val dayLogs = allLogs.ofDate(date)
         val kcal = dayLogs.sumOf { it.kcal.toDouble() }.toFloat()
         val carb = dayLogs.sumOf { it.carbGram.toDouble() }.toFloat()
         val protein = dayLogs.sumOf { it.proteinGram.toDouble() }.toFloat()
@@ -166,7 +174,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         binding.tvFatGram.text = formatGram(fat)
 
         // 食物卡片仍然只属于当前餐次
-        val logs = foodRepo.ofMeal(date, meal)
+        val logs = allLogs.ofMeal(date, meal)
         binding.containerFoods.removeAllViews()
         logs.forEach { log ->
             val row = ItemStatsFoodRowBinding.inflate(layoutInflater, binding.containerFoods, false)
@@ -248,7 +256,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
 
     /** 生活美食横滑条：按 lifeDate 取当天的记录 */
     private fun renderLife() {
-        val logs = foodRepo.ofDate(lifeDate).sortedBy { it.recordedAt }
+        val logs = allLogs.ofDate(lifeDate).sortedBy { it.recordedAt }
         lifeAdapter.submitList(logs)
         binding.rvLifeFoods.isVisible = logs.isNotEmpty()
         binding.groupLifeEmpty.isVisible = logs.isEmpty()
@@ -305,10 +313,10 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
 
     /** 朝目标方向变化是好事：减重目标变轻=绿，增重目标变重=绿 */
     private fun changedColor(v: Float, start: Float, target: Float): Int {
-        if (kotlin.math.abs(v) < 0.05f) return R.color.text_secondary
+        if (kotlin.math.abs(v) < 0.05f) return DsR.color.text_secondary
         val losing = target < start
         val good = if (losing) v < 0f else v > 0f
-        return if (good) R.color.brand_green_dark else R.color.state_error
+        return if (good) DsR.color.brand_green_dark else DsR.color.state_error
     }
 
     /** 某宏量提供的热量占总热量的百分比，夹在 0..100 */

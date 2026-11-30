@@ -1,7 +1,7 @@
-package com.mh.calorie.data.temp
+﻿package com.mh.calorie.data.temp
 
-import com.mh.calorie.core.domain.model.BodyMeasurement
-import com.mh.calorie.core.domain.model.BodyPart
+import com.mh.calorie.core.model.BodyMeasurement
+import com.mh.calorie.core.model.BodyPart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

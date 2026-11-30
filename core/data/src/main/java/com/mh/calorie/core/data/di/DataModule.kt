@@ -1,0 +1,24 @@
+package com.mh.calorie.core.data.di
+
+import com.mh.calorie.core.data.food.FoodLogRepositoryImpl
+import com.mh.calorie.core.domain.repository.FoodLogRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+/**
+ * 接口 → 实现的唯一绑定点。
+ * 放在实现所在的模块（core:data）而不是 app：
+ * 谁提供实现，谁负责声明；app 只做“把模块拼起来”，不该知道食物记录是谁实现的。
+ */
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class DataModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindFoodLogRepository(iml: FoodLogRepositoryImpl): FoodLogRepository
+
+}

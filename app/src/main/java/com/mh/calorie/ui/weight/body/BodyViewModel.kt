@@ -1,7 +1,7 @@
-package com.mh.calorie.ui.weight.body
+﻿package com.mh.calorie.ui.weight.body
 
 import androidx.lifecycle.ViewModel
-import com.mh.calorie.core.domain.model.BodyPart
+import com.mh.calorie.core.model.BodyPart
 import com.mh.calorie.data.temp.TempBodyMeasurementRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.update
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
-import kotlin.enums.EnumEntries
 
 @HiltViewModel
 class BodyViewModel @Inject constructor(

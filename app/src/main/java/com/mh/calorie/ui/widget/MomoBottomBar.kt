@@ -1,5 +1,7 @@
 package com.mh.calorie.ui.widget
 
+import com.mh.calorie.core.designsystem.R as DsR
+
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
@@ -72,7 +74,7 @@ class MomoBottomBar @JvmOverloads constructor(
 
     init {
         // 白底：底栏的 padding 区域也会被背景覆盖，系统导航条背后同样是白色
-        setBackgroundColor(ContextCompat.getColor(context, R.color.surface_card))
+        setBackgroundColor(ContextCompat.getColor(context, DsR.color.surface_card))
 
         // 系统导航条高度由底栏自己消化（加在 padding 上），
         // 这样底栏总高度自动变高，上面的页面内容不需要知道导航条的存在。

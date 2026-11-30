@@ -1,4 +1,4 @@
-package com.mh.calorie.ui.weight.body
+﻿package com.mh.calorie.ui.weight.body
 
 import android.view.LayoutInflater
 import android.view.View
@@ -10,7 +10,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.mh.calorie.R
-import com.mh.calorie.core.domain.model.BodyPart
+import com.mh.calorie.core.model.BodyPart
 
 /**
  * 部位下拉：贴着「腰围 ▾」胶囊下方弹出，六行「图标 + 名称」，选中项右侧打勾。

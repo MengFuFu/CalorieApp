@@ -1,5 +1,7 @@
 package com.mh.calorie.ui.food
 
+import com.mh.calorie.core.designsystem.R as DsR
+
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -57,7 +59,7 @@ class FoodCategoryAdapter(
             binding.tvCategory.setTextColor(
                 ContextCompat.getColor(
                     context,
-                    if (isSelected) R.color.text_primary else R.color.text_secondary
+                    if (isSelected) DsR.color.text_primary else DsR.color.text_secondary
                 )
             )
             binding.tvCategory.setTextSize(if (isSelected) 15f else 14f)

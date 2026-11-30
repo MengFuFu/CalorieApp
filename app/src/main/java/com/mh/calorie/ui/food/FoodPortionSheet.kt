@@ -1,5 +1,7 @@
 package com.mh.calorie.ui.food
 
+import com.mh.calorie.core.designsystem.R as DsR
+
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -141,8 +143,8 @@ class FoodPortionSheet : BottomSheetDialogFragment() {
         val v = value()
         binding.tvValue.text = input.ifEmpty { "0" }
 
-        val selected = ContextCompat.getColor(requireContext(), R.color.brand_green)
-        val normal = ContextCompat.getColor(requireContext(), R.color.text_tertiary)
+        val selected = ContextCompat.getColor(requireContext(), DsR.color.brand_green)
+        val normal = ContextCompat.getColor(requireContext(), DsR.color.text_tertiary)
 
         binding.tvUnit1.text = mode.baseUnit
         binding.tvUnit1.setTextColor(if (usePortionUnit) normal else selected)

@@ -108,7 +108,7 @@
                         android:layout_height="1dp"
                         android:layout_weight="1" />
 
-                    <com.mh.calorie.ui.widget.SegmentedControlView
+                    <com.mh.calorie.core.designsystem.widget.SegmentedControlView
                         android:id="@+id/segBodyRange"
                         android:layout_width="140dp"
                         android:layout_height="32dp" />
@@ -120,7 +120,7 @@
                     android:layout_marginTop="@dimen/space_8">
 
                     <!-- 折线：复用体重页那张图，单位前缀在代码里按部位设置 -->
-                    <com.mh.calorie.ui.widget.WeightChartView
+                    <com.mh.calorie.core.designsystem.widget.WeightChartView
                         android:id="@+id/bodyChart"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent" />

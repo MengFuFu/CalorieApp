@@ -1,5 +1,7 @@
 package com.mh.calorie.ui.sport
 
+import com.mh.calorie.core.designsystem.R as DsR
+
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -57,7 +59,7 @@ class SportLibraryAdapter(
             )
             binding.btnAdd.setImageResource(if (isDrafted) R.drawable.ic_check else R.drawable.ic_add)
             binding.btnAdd.imageTintList = ColorStateList.valueOf(
-                ContextCompat.getColor(ctx, if (isDrafted) R.color.white else R.color.add_plus)
+                ContextCompat.getColor(ctx, if (isDrafted) DsR.color.white else DsR.color.add_plus)
             )
             binding.btnAdd.setOnClickListener {
                 // 已经在草稿里就再记一条？不——提示一下，避免误以为是切换

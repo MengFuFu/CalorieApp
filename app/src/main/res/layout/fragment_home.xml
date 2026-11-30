@@ -98,7 +98,7 @@
                             android:layout_height="@dimen/home_gauge_height"
                             android:layout_marginTop="@dimen/space_4">
 
-                            <com.mh.calorie.ui.widget.ArcGaugeView
+                            <com.mh.calorie.core.designsystem.widget.ArcGaugeView
                                 android:id="@+id/arcGauge"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent" />
@@ -182,7 +182,7 @@
                             android:textColor="@color/text_tertiary" />
 
                         <!--  虚线  -->
-                        <com.mh.calorie.ui.widget.DashedDividerView
+                        <com.mh.calorie.core.designsystem.widget.DashedDividerView
                             android:id="@+id/dividerMacro"
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
@@ -303,7 +303,7 @@
                     </LinearLayout>
 
                     <!-- 日期缎带：左下长斜尾、右上圆角压住描边、右下凹弧落进边框 -->
-                    <com.mh.calorie.ui.widget.DateRibbonView
+                    <com.mh.calorie.core.designsystem.widget.DateRibbonView
                         android:id="@+id/tvDateRibbon"
                         android:layout_width="wrap_content"
                         android:layout_height="60dp"

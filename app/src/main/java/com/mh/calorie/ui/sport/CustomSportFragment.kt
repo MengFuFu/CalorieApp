@@ -1,4 +1,4 @@
-package com.mh.calorie.ui.sport
+﻿package com.mh.calorie.ui.sport
 
 import android.net.Uri
 import android.os.Bundle
@@ -10,7 +10,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.mh.calorie.R
-import com.mh.calorie.core.domain.model.CustomSport
+import com.mh.calorie.core.model.CustomSport
 import com.mh.calorie.data.temp.TempCustomSportRepository
 import com.mh.calorie.databinding.FragmentCustomSportBinding
 import dagger.hilt.android.AndroidEntryPoint

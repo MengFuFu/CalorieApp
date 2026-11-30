@@ -1,6 +1,6 @@
-package com.mh.calorie.data.temp
+﻿package com.mh.calorie.data.temp
 
-import com.mh.calorie.core.domain.model.CustomSport
+import com.mh.calorie.core.model.CustomSport
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

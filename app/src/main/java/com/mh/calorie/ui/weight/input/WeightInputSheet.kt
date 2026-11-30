@@ -1,5 +1,7 @@
 package com.mh.calorie.ui.weight.input
 
+import com.mh.calorie.core.designsystem.R as DsR
+
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.Gravity
@@ -192,7 +194,7 @@ class WeightInputSheet : BottomSheetDialogFragment(){
         binding.tvValue.setTextColor(
             ContextCompat.getColor(
             requireContext(),
-            if (hasError) R.color.state_error else R.color.text_primary
+            if (hasError) DsR.color.state_error else DsR.color.text_primary
             )
         )
 
@@ -228,7 +230,7 @@ class WeightInputSheet : BottomSheetDialogFragment(){
         // 取数字在屏幕上的位置，把 toast 放到它正上方
         val location = IntArray(2)
         binding.tvValue.getLocationOnScreen(location)
-        val gap = resources.getDimensionPixelSize(R.dimen.space_8)
+        val gap = resources.getDimensionPixelSize(DsR.dimen.space_8)
 
         Toast(requireContext()).apply {
             duration = Toast.LENGTH_SHORT

@@ -1,0 +1,1 @@
+plugins { id("calorie.jvm.library") }   // 不需要 namespace，它根本不是 Android 模块

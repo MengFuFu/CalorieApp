@@ -1,4 +1,6 @@
-package com.mh.calorie.ui.food
+﻿package com.mh.calorie.ui.food
+
+import com.mh.calorie.core.designsystem.R as DsR
 
 import android.graphics.Typeface
 import android.os.Bundle
@@ -19,10 +21,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.mh.calorie.R
-import com.mh.calorie.core.domain.model.CustomFood
-import com.mh.calorie.core.domain.model.MealType
-import com.mh.calorie.data.temp.TempCustomFoodRepository
-import com.mh.calorie.data.temp.TempFoodLogRepository
+import com.mh.calorie.core.model.CustomFood
+import com.mh.calorie.core.model.MealType
 import com.mh.calorie.databinding.FragmentFoodLibraryBinding
 import com.mh.calorie.databinding.ItemMealRecordRowBinding
 import com.mh.calorie.ui.common.labelRes
@@ -33,6 +33,13 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.roundToInt
+import com.mh.calorie.core.domain.repository.FoodLogRepository
+import com.mh.calorie.core.model.FoodLog
+import com.mh.calorie.core.model.countOf
+import com.mh.calorie.core.model.idOf
+import com.mh.calorie.core.model.ofMeal
+import com.mh.calorie.core.model.totalCount
+import com.mh.calorie.data.temp.TempCustomFoodRepository
 
 /**
  * 食物库：左侧分类 + 右侧列表。
@@ -42,9 +49,13 @@ import kotlin.math.roundToInt
 class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
 
     @Inject
-    lateinit var foodRepo: TempFoodLogRepository
+    lateinit var foodRepo: FoodLogRepository
 
-    @Inject lateinit var customRepo: TempCustomFoodRepository
+    /** 最新一份快照：adapter 的步进器回调是同步的，用快照算派生值 */
+    private var allLogs: List<FoodLog> = emptyList()
+
+    @Inject
+    lateinit var customRepo: TempCustomFoodRepository
 
     private var _binding: FragmentFoodLibraryBinding? = null
     private val binding get() = _binding!!
@@ -59,10 +70,18 @@ class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
 
     private val foodAdapter = FoodItemAdapter(
         unitOf = { item -> item.unitText?.let { "/$it" } ?: category.unit },
-        countOf = { item -> foodRepo.countOf(date, meal, item.name) },
+        countOf = { item -> allLogs.countOf(date, meal, item.name) },
         onAdd = { item -> openPortion(item) },
-        onPlus = { item -> foodRepo.idOf(date, meal, item.name)?.let { foodRepo.increase(it) } },
-        onMinus = { item -> foodRepo.idOf(date, meal, item.name)?.let { foodRepo.decrease(it) } }
+        onPlus = { item ->
+            allLogs.idOf(date, meal, item.name)?.let { id ->
+                viewLifecycleOwner.lifecycleScope.launch { foodRepo.increase(id) }
+            }
+        },
+        onMinus = { item ->
+            allLogs.idOf(date, meal, item.name)?.let { id ->
+                viewLifecycleOwner.lifecycleScope.launch { foodRepo.decrease(id) }
+            }
+        }
     )
 
     private val categoryAdapter = FoodCategoryAdapter { picked ->
@@ -146,7 +165,10 @@ class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
             val qty = qtyText.toFloatOrNull() ?: 1f
 
             val (c, p, f) = MacroEstimator.split(category, kcal)
-            foodRepo.addOrIncrease(date, meal, name, qty, unit, kcal, c, p, f)
+            // 写入是 suspend，必须在协程里
+            viewLifecycleOwner.lifecycleScope.launch {
+                foodRepo.addOrIncrease(date, meal, name, qty, unit, kcal, c, p, f)
+            }
 
             Toast.makeText(
                 requireContext(),
@@ -155,10 +177,11 @@ class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
             ).show()
         }
 
-        // 仓库一变：列表步进器、角标、面板记录一起刷新
+        // 数据一变：快照、步进器、角标、面板记录一起刷新
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                foodRepo.logs.collect {
+                foodRepo.observeAll().collect { snapshot ->
+                    allLogs = snapshot
                     foodAdapter.notifyDataSetChanged()
                     renderMealChip()
                     renderBadge()
@@ -194,7 +217,7 @@ class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
 
     /** 角标 = 当前餐次一共几份 */
     private fun renderBadge() {
-        val total = foodRepo.totalCount(date, meal)
+        val total = allLogs.totalCount(date, meal)
         binding.tvBadge.isVisible = total > 0
         binding.tvBadge.text = if (total > 99) "99+" else total.toString()
     }
@@ -209,7 +232,7 @@ class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
         )
         tabs.forEach { (type, tab) -> styleMealTab(tab, type == meal) }
 
-        val logs = foodRepo.ofMeal(date, meal)
+        val logs = allLogs.ofMeal(date, meal)
         val totalKcal = logs.sumOf { it.kcal.toDouble() }.roundToInt()
         binding.tvPanelTotal.text = getString(
             R.string.food_meal_records_total,
@@ -219,16 +242,29 @@ class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
 
         binding.containerPanelRows.removeAllViews()
         logs.forEach { log ->
-            val row = ItemMealRecordRowBinding.inflate(layoutInflater, binding.containerPanelRows, false)
+            val row =
+                ItemMealRecordRowBinding.inflate(layoutInflater, binding.containerPanelRows, false)
             row.tvName.text = log.name
             row.tvKcal.text = getString(
                 R.string.food_meal_record_kcal,
                 log.kcal.roundToInt(),
-                com.mh.calorie.core.domain.model.FoodLog.format(log.baseQty) + log.unit
+                com.mh.calorie.core.model.FoodLog.format(log.baseQty) + log.unit
             )
             row.tvCount.text = log.count.toString()
-            row.btnPlus.setOnClickListener { foodRepo.increase(log.id) }
-            row.btnMinus.setOnClickListener { foodRepo.decrease(log.id) }
+            row.btnPlus.setOnClickListener {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    foodRepo.increase(
+                        log.id
+                    )
+                }
+            }
+            row.btnMinus.setOnClickListener {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    foodRepo.decrease(
+                        log.id
+                    )
+                }
+            }
             binding.containerPanelRows.addView(row.root)
         }
 
@@ -241,7 +277,7 @@ class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
         tab.setTextColor(
             ContextCompat.getColor(
                 requireContext(),
-                if (selected) R.color.text_primary else R.color.text_secondary
+                if (selected) DsR.color.text_primary else DsR.color.text_secondary
             )
         )
         tab.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
@@ -274,14 +310,16 @@ class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
 
     private fun sourceOf(target: FoodCategory): List<FoodItem> = when (target) {
         FoodCategory.CUSTOM -> customRepo.items.value.map { it.toFoodItem() }
-        FoodCategory.FAVORITE -> customRepo.items.value.filter { it.favorite }.map { it.toFoodItem() }
+        FoodCategory.FAVORITE -> customRepo.items.value.filter { it.favorite }
+            .map { it.toFoodItem() }
+
         else -> FoodCatalog.itemsOf(target)
     }
 
     private fun CustomFood.toFoodItem() = FoodItem(
         name = name,
         kcal = kcal.roundToInt(),
-        unitText = "${com.mh.calorie.core.domain.model.FoodLog.format(qty)}$unit",
+        unitText = "${com.mh.calorie.core.model.FoodLog.format(qty)}$unit",
         favorite = favorite
     )
 

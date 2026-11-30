@@ -1,7 +1,6 @@
-package com.mh.calorie.ui.weight.body
+﻿package com.mh.calorie.ui.weight.body
 
-import android.R
-import com.mh.calorie.core.domain.model.BodyPart
+import com.mh.calorie.core.model.BodyPart
 import java.time.LocalDate
 
 /** 网格里的一格：部位 + 最新数值（null = 还没记录过） */

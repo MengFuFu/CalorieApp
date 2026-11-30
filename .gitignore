@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# 各子模块的构建产物（/build 只挡住根目录）
+**/build/

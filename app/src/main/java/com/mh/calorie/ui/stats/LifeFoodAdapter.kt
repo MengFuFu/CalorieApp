@@ -1,5 +1,7 @@
 package com.mh.calorie.ui.stats
 
+import com.mh.calorie.core.designsystem.R as DsR
+
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -8,8 +10,8 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.mh.calorie.R
-import com.mh.calorie.core.domain.model.FoodLog
-import com.mh.calorie.core.domain.model.MealType
+import com.mh.calorie.core.model.FoodLog
+import com.mh.calorie.core.model.MealType
 import com.mh.calorie.databinding.ItemLifeFoodPhotoBinding
 import com.mh.calorie.ui.common.labelRes
 
@@ -53,10 +55,10 @@ class LifeFoodAdapter(
 
         /** 早=灰、午=绿、晚=紫、加餐=粉，和设计稿一致 */
         private fun tagColor(meal: MealType): Int = when (meal) {
-            MealType.BREAKFAST -> R.color.meal_tag_breakfast
-            MealType.LUNCH -> R.color.meal_tag_lunch
-            MealType.DINNER -> R.color.meal_tag_dinner
-            MealType.SNACK -> R.color.meal_tag_snack
+            MealType.BREAKFAST -> DsR.color.meal_tag_breakfast
+            MealType.LUNCH -> DsR.color.meal_tag_lunch
+            MealType.DINNER -> DsR.color.meal_tag_dinner
+            MealType.SNACK -> DsR.color.meal_tag_snack
         }
     }
 

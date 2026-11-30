@@ -33,7 +33,7 @@
     </FrameLayout>
 
     <!-- ② 体重 / 围度（这一行固定，不再跟着内容滚） -->
-    <com.mh.calorie.ui.widget.SegmentedControlView
+    <com.mh.calorie.core.designsystem.widget.SegmentedControlView
         android:id="@+id/segType"
         android:layout_width="match_parent"
         android:layout_height="44dp"

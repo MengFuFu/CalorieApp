@@ -55,6 +55,7 @@ android {
 dependencies {
     // 自有模块
     implementation(project(":core:common"))
+    implementation(project(":core:model"))
     implementation(project(":core:domain"))
 
     // AndroidX 基础
@@ -81,4 +82,7 @@ dependencies {
     implementation(libs.androidx.navigation.fragment)
 
     implementation(libs.androidx.viewpager2)
+
+    implementation(project(":core:designsystem"))
+    implementation(project(":core:data"))   // 唯一装配点：让 Hilt 看见 FoodLogRepositoryImpl
 }

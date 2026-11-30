@@ -1,5 +1,7 @@
 package com.mh.calorie.ui.food
 
+import com.mh.calorie.core.designsystem.R as DsR
+
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -44,7 +46,7 @@ class FoodItemAdapter(
         b.ivStar.setColorFilter(
             ContextCompat.getColor(
                 b.root.context,
-                if (item.favorite) R.color.accent_yellow else R.color.text_tertiary
+                if (item.favorite) DsR.color.accent_yellow else DsR.color.text_tertiary
             )
         )
 

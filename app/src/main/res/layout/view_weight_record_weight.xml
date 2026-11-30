@@ -451,13 +451,13 @@
                         app:tint="@color/text_tertiary" />
                 </LinearLayout>
 
-                <com.mh.calorie.ui.widget.SegmentedControlView
+                <com.mh.calorie.core.designsystem.widget.SegmentedControlView
                     android:id="@+id/segRange"
                     android:layout_width="match_parent"
                     android:layout_height="40dp"
                     android:layout_marginTop="@dimen/space_12" />
 
-                <com.mh.calorie.ui.widget.WeightChartView
+                <com.mh.calorie.core.designsystem.widget.WeightChartView
                     android:id="@+id/chart"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/chart_height"

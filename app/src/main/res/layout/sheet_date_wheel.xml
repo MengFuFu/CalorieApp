@@ -43,19 +43,19 @@
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_16">
 
-        <com.mh.calorie.ui.widget.WheelPickerView
+        <com.mh.calorie.core.designsystem.widget.WheelPickerView
             android:id="@+id/wheelDay"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1" />
 
-        <com.mh.calorie.ui.widget.WheelPickerView
+        <com.mh.calorie.core.designsystem.widget.WheelPickerView
             android:id="@+id/wheelHour"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1" />
 
-        <com.mh.calorie.ui.widget.WheelPickerView
+        <com.mh.calorie.core.designsystem.widget.WheelPickerView
             android:id="@+id/wheelMinute"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

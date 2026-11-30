@@ -1,9 +1,9 @@
-package com.mh.calorie.ui.stats
+﻿package com.mh.calorie.ui.stats
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.mh.calorie.core.domain.model.FoodLog
+import com.mh.calorie.core.model.FoodLog
 import com.mh.calorie.databinding.ItemLifeFoodCardBinding
 import java.util.Locale
 

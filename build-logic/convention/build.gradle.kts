@@ -19,18 +19,17 @@ dependencies {
 
 gradlePlugin {
     plugins {
-        // 三个「约定插件」：主工程里 apply 一行就拿到全套配置
         register("androidLibrary") {
             id = "calorie.android.library"
-            implementationClass = "AndroidLibraryConventionPlugin"
+            implementationClass = "com.mh.calorie.buildlogic.convention.AndroidLibraryConventionPlugin"
         }
         register("androidFeature") {
             id = "calorie.android.feature"
-            implementationClass = "AndroidFeatureConventionPlugin"
+            implementationClass = "com.mh.calorie.buildlogic.convention.AndroidFeatureConventionPlugin"
         }
         register("jvmLibrary") {
             id = "calorie.jvm.library"
-            implementationClass = "JvmLibraryConventionPlugin"
+            implementationClass = "com.mh.calorie.buildlogic.convention.JvmLibraryConventionPlugin"
         }
     }
 }

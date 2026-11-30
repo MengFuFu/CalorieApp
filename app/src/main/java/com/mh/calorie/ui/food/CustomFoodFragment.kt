@@ -1,16 +1,15 @@
-package com.mh.calorie.ui.food
+﻿package com.mh.calorie.ui.food
 
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
-import androidx.activity.result.ActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.mh.calorie.R
-import com.mh.calorie.core.domain.model.CustomFood
+import com.mh.calorie.core.model.CustomFood
 import com.mh.calorie.data.temp.TempCustomFoodRepository
 import com.mh.calorie.databinding.FragmentCustomFoodBinding
 import dagger.hilt.android.AndroidEntryPoint

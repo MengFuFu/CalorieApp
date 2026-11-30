@@ -1,5 +1,7 @@
 package com.mh.calorie.ui.sport
 
+import com.mh.calorie.core.designsystem.R as DsR
+
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -47,11 +49,11 @@ class SportCategoryAdapter(
             // selected 态交给 selector 画白底胶囊
             binding.tvCategory.isSelected = isSelected
             binding.tvCategory.setTextColor(
-                ContextCompat.getColor(ctx, if (isSelected) R.color.text_primary else R.color.text_secondary)
+                ContextCompat.getColor(ctx, if (isSelected) DsR.color.text_primary else DsR.color.text_secondary)
             )
             binding.tvCategory.setTextAppearance(
-                if (isSelected) com.mh.calorie.R.style.TextAppearance_Momo_CardTitle
-                else com.mh.calorie.R.style.TextAppearance_Momo_Body
+                if (isSelected) DsR.style.TextAppearance_Momo_CardTitle
+                else DsR.style.TextAppearance_Momo_Body
             )
             binding.tvCategory.post {
                 val lp = binding.tvCategory.layoutParams
