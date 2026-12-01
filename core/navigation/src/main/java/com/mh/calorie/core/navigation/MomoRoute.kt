@@ -29,4 +29,10 @@ object MomoRoute {
 
     /** 娉ㄥ唽椤?*/
     const val AUTH_REGISTER = "momo://auth/register"
+
+    /** 缁熻椤?*/
+    const val STATS_HOME = "momo://stats/home"
+
+    /** 鐢熸椿缇庨璇︽儏椤碉紱鍚庢帴 /鏃ユ湡/绱㈠紩锛屼緥濡?momo://stats/life-food/2026-12-01/0 */
+    const val LIFE_FOOD_DETAIL = "momo://stats/life-food"
 }

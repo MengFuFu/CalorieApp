@@ -1,4 +1,4 @@
-﻿package com.mh.calorie.ui.stats
+package com.mh.calorie.feature.stats
 
 import android.os.Bundle
 import android.view.View
@@ -9,11 +9,11 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.widget.ViewPager2
-import com.mh.calorie.R
+import com.mh.calorie.feature.stats.R
 import com.mh.calorie.core.domain.repository.FoodLogRepository
 import com.mh.calorie.core.model.FoodLog
 import com.mh.calorie.core.model.ofDate
-import com.mh.calorie.databinding.FragmentLifeFoodDetailBinding
+import com.mh.calorie.feature.stats.databinding.FragmentLifeFoodDetailBinding
 import com.mh.calorie.core.ui.labelRes
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch

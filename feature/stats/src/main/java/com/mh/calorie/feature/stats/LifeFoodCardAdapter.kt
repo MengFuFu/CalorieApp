@@ -1,10 +1,10 @@
-﻿package com.mh.calorie.ui.stats
+package com.mh.calorie.feature.stats
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.mh.calorie.core.model.FoodLog
-import com.mh.calorie.databinding.ItemLifeFoodCardBinding
+import com.mh.calorie.feature.stats.databinding.ItemLifeFoodCardBinding
 import java.util.Locale
 
 /** 照片详情页的一页 = 一条饮食记录 */

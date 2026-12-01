@@ -1,7 +1,9 @@
-package com.mh.calorie.ui.stats
+package com.mh.calorie.feature.stats
+import com.mh.calorie.core.navigation.MomoRoute
 import com.mh.calorie.core.ui.labelRes
 import com.mh.calorie.core.designsystem.R as DsR
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -18,7 +20,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.datepicker.CalendarConstraints
 import com.google.android.material.datepicker.MaterialDatePicker
-import com.mh.calorie.R
+import com.mh.calorie.feature.stats.R
 import com.mh.calorie.core.model.MealType
 import com.mh.calorie.core.domain.repository.FoodLogRepository
 import com.mh.calorie.core.domain.repository.UserProfileRepository
@@ -30,9 +32,9 @@ import com.mh.calorie.core.domain.repository.SportRecordRepository
 import com.mh.calorie.core.domain.repository.WeightRecordRepository
 import com.mh.calorie.core.model.UserProfile
 import com.mh.calorie.core.model.WeightRecord
-import com.mh.calorie.databinding.FragmentStatsBinding
-import com.mh.calorie.databinding.ItemStatsFoodRowBinding
-import com.mh.calorie.databinding.ItemStatsSportRowBinding
+import com.mh.calorie.feature.stats.databinding.FragmentStatsBinding
+import com.mh.calorie.feature.stats.databinding.ItemStatsFoodRowBinding
+import com.mh.calorie.feature.stats.databinding.ItemStatsSportRowBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -96,7 +98,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         binding.cardReport.setOnClickListener { comingSoon(R.string.stats_report_title) }
 
         binding.btnAddFood.setOnClickListener {
-            findNavController().navigate(R.id.action_statsFragment_to_foodLibraryFragment)
+            findNavController().navigate(Uri.parse(MomoRoute.FOOD_LIBRARY))
         }
 
         binding.rvLifeFoods.layoutManager =
@@ -318,11 +320,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
 
     private fun openLifeDetail(date: LocalDate, index: Int) {
         findNavController().navigate(
-            R.id.action_statsFragment_to_lifeFoodDetailFragment,
-            bundleOf(
-                LifeFoodDetailFragment.ARG_DATE to date.toString(),
-                LifeFoodDetailFragment.ARG_INDEX to index
-            )
+            Uri.parse(MomoRoute.LIFE_FOOD_DETAIL + "/" + date + "/" + index)
         )
     }
 

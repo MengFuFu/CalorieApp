@@ -48,16 +48,12 @@
 
     <fragment
         android:id="@+id/statsFragment"
-        android:name="com.mh.calorie.ui.stats.StatsFragment"
+        android:name="com.mh.calorie.feature.stats.StatsFragment"
         android:label="@string/page_title_stats">
 
-        <action
-            android:id="@+id/action_statsFragment_to_foodLibraryFragment"
-            app:destination="@id/foodLibraryFragment" />
 
-        <action
-            android:id="@+id/action_statsFragment_to_lifeFoodDetailFragment"
-            app:destination="@id/lifeFoodDetailFragment" />
+
+            <deepLink app:uri="momo://stats/home" />
     </fragment>
 
     <fragment
@@ -133,7 +129,17 @@
 
     <fragment
         android:id="@+id/lifeFoodDetailFragment"
-        android:name="com.mh.calorie.ui.stats.LifeFoodDetailFragment"
+        android:name="com.mh.calorie.feature.stats.LifeFoodDetailFragment"
         android:label="@string/stats_life_title"
-        tools:layout="@layout/fragment_life_food_detail" />
+        tools:layout="@layout/fragment_life_food_detail">
+        <argument
+            android:name="life_detail_date"
+            app:argType="string"
+            android:defaultValue="" />
+        <argument
+            android:name="life_index"
+            app:argType="integer"
+            android:defaultValue="0" />
+        <deepLink app:uri="momo://stats/life-food/{life_detail_date}/{life_index}" />
+    </fragment>
 </navigation>

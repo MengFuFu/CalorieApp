@@ -92,4 +92,5 @@ dependencies {
     implementation(project(":feature:sport"))
     implementation(project(":feature:water"))
     implementation(project(":feature:auth"))
+    implementation(project(":feature:stats"))
 }

@@ -1,4 +1,4 @@
-﻿package com.mh.calorie.ui.stats
+package com.mh.calorie.feature.stats
 
 import com.mh.calorie.core.designsystem.R as DsR
 
@@ -9,10 +9,10 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.mh.calorie.R
+import com.mh.calorie.feature.stats.R
 import com.mh.calorie.core.model.FoodLog
 import com.mh.calorie.core.model.MealType
-import com.mh.calorie.databinding.ItemLifeFoodPhotoBinding
+import com.mh.calorie.feature.stats.databinding.ItemLifeFoodPhotoBinding
 import com.mh.calorie.core.ui.labelRes
 
 /** 生活美食统计：一天的食物照片横滑条 */
