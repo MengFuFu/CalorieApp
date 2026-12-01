@@ -8,11 +8,15 @@ import android.view.View
 import android.widget.Toast
 import androidx.core.content.getSystemService
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.mh.calorie.R
-import com.mh.calorie.data.temp.TempAuthRepository
+import com.mh.calorie.core.domain.repository.AuthRepository
 import com.mh.calorie.databinding.FragmentProfileBinding
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** 「我的」页：账号信息 + 四个功能分组，除退出登录外都先弹提示 */
@@ -20,7 +24,9 @@ import javax.inject.Inject
 class ProfileFragment : Fragment(R.layout.fragment_profile) {
 
     @Inject
-    lateinit var authRepo: TempAuthRepository
+    lateinit var authRepo: AuthRepository
+
+    private var currentUser: String? = null
 
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
@@ -28,19 +34,29 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentProfileBinding.bind(view)
 
-        renderUser()
         bindRows()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                authRepo.observeCurrentUser().collect {
+                    currentUser = it
+                    renderUser()
+                }
+            }
+        }
 
         binding.btnCopyId.setOnClickListener { copyId() }
         binding.rowLogout.setOnClickListener {
-            authRepo.logout()
-            Toast.makeText(requireContext(), R.string.profile_logged_out, Toast.LENGTH_SHORT).show()
-            findNavController().navigate(R.id.action_profileFragment_to_loginFragment)
+            viewLifecycleOwner.lifecycleScope.launch {
+                authRepo.logout()
+                Toast.makeText(requireContext(), R.string.profile_logged_out, Toast.LENGTH_SHORT).show()
+                findNavController().navigate(R.id.action_profileFragment_to_loginFragment)
+            }
         }
     }
 
     private fun renderUser() {
-        val account = authRepo.currentUser.value
+        val account = currentUser
         val name = if (account.isNullOrBlank()) {
             getString(R.string.profile_guest)
         } else {
@@ -66,7 +82,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
     }
 
     private fun copyId() {
-        val id = authRepo.currentUser.value.orEmpty()
+        val id = currentUser.orEmpty()
         if (id.isEmpty()) return
         requireContext().getSystemService<ClipboardManager>()
             ?.setPrimaryClip(ClipData.newPlainText("id", id))

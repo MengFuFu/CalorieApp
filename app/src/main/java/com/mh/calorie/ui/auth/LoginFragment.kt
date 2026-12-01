@@ -4,12 +4,14 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.mh.calorie.R
-import com.mh.calorie.data.temp.AuthError
-import com.mh.calorie.data.temp.TempAuthRepository
+import com.mh.calorie.core.domain.repository.AuthRepository
+import com.mh.calorie.core.model.AuthError
 import com.mh.calorie.databinding.FragmentLoginBinding
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** 登录页 */
@@ -17,7 +19,7 @@ import javax.inject.Inject
 class LoginFragment : Fragment(R.layout.fragment_login) {
 
     @Inject
-    lateinit var authRepo: TempAuthRepository
+    lateinit var authRepo: AuthRepository
 
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = _binding!!
@@ -49,14 +51,20 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
         val account = binding.etAccount.text.toString()
         val password = binding.etPassword.text.toString()
 
-        val error = authRepo.login(account, password)
-        if (error != null) {
-            toast(error.messageRes)
-            return
+        // login 现在是 suspend：真正接后端后是网络请求，不能卡主线程
+        viewLifecycleOwner.lifecycleScope.launch {
+            binding.btnLogin.isEnabled = false
+            val error = authRepo.login(account, password)
+            binding.btnLogin.isEnabled = true
+
+            if (error != null) {
+                toast(error.messageRes)
+                return@launch
+            }
+            toast(R.string.auth_login_ok)
+            // 登录页是盖在首页上的，navigateUp 就回到首页
+            findNavController().navigateUp()
         }
-        toast(R.string.auth_login_ok)
-        // 登录页是盖在首页上的，navigateUp 就回到首页
-        findNavController().navigateUp()
     }
 
     private fun toast(resId: Int) {

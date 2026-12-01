@@ -10,6 +10,7 @@ import androidx.core.view.updatePadding
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavOptions
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.NavHostFragment
 import com.mh.calorie.R
 import com.mh.calorie.databinding.ActivityMainBinding
@@ -17,8 +18,9 @@ import com.mh.calorie.ui.widget.MomoBottomBar
 import dagger.hilt.android.AndroidEntryPoint
 import android.widget.Toast
 import androidx.core.view.isVisible
-import com.mh.calorie.data.temp.TempAuthRepository
-import jakarta.inject.Inject
+import com.mh.calorie.core.domain.repository.AuthRepository
+import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /**
  * 全局唯一的 Activity：只做三件事
@@ -40,9 +42,12 @@ class MainActivity : AppCompatActivity() {
     /** 状态栏高度：insets 回调里更新，切页时复用 */
     private var statusBarTop = 0
 
+    // gate: only once
+    private var gateShown = false
+
     // 临时账号仓库：M15 换后端后仍然注入，只是实现换掉
     @Inject
-    lateinit var authRepo: TempAuthRepository
+    lateinit var authRepo: AuthRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,8 +61,13 @@ class MainActivity : AppCompatActivity() {
         setupNavigation()
 
         // 未登录先弹登录页；savedInstanceState != null 说明是旋转重建，别重复压栈
-        if (authGateEnabled && savedInstanceState == null && !authRepo.isLoggedIn) {
-            navController.navigate(R.id.action_homeFragment_to_loginFragment)
+        lifecycleScope.launch {
+            authRepo.observeCurrentUser().collect { account ->
+                if (authGateEnabled && savedInstanceState == null && !gateShown && account == null) {
+                    gateShown = true
+                    navController.navigate(R.id.action_homeFragment_to_loginFragment)
+                }
+            }
         }
     }
 

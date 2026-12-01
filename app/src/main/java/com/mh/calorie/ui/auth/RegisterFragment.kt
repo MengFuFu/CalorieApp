@@ -5,11 +5,13 @@ import android.view.View
 import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.mh.calorie.R
-import com.mh.calorie.data.temp.TempAuthRepository
+import com.mh.calorie.core.domain.repository.AuthRepository
 import com.mh.calorie.databinding.FragmentRegisterBinding
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** 注册页：账号 + 密码 + 确认密码 */
@@ -17,7 +19,7 @@ import javax.inject.Inject
 class RegisterFragment : Fragment(R.layout.fragment_register) {
 
     @Inject
-    lateinit var authRepo: TempAuthRepository
+    lateinit var authRepo: AuthRepository
 
     private var _binding: FragmentRegisterBinding? = null
     private val binding get() = _binding!!
@@ -35,19 +37,24 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         val password = binding.etPassword.text.toString()
         val confirm = binding.etConfirm.text.toString()
 
-        val error = authRepo.register(account, password, confirm)
-        if (error != null) {
-            Toast.makeText(requireContext(), error.messageRes, Toast.LENGTH_SHORT).show()
-            return
-        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            binding.btnRegister.isEnabled = false
+            val error = authRepo.register(account, password, confirm)
+            binding.btnRegister.isEnabled = true
 
-        // 把账号回传给登录页，省得再手输一遍
-        parentFragmentManager.setFragmentResult(
-            REQUEST_KEY,
-            bundleOf(RESULT_ACCOUNT to account.trim())
-        )
-        Toast.makeText(requireContext(), R.string.auth_register_ok, Toast.LENGTH_SHORT).show()
-        findNavController().navigateUp()
+            if (error != null) {
+                Toast.makeText(requireContext(), error.messageRes, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+
+            // 把账号回传给登录页，省得再手输一遍
+            parentFragmentManager.setFragmentResult(
+                REQUEST_KEY,
+                bundleOf(RESULT_ACCOUNT to account.trim())
+            )
+            Toast.makeText(requireContext(), R.string.auth_register_ok, Toast.LENGTH_SHORT).show()
+            findNavController().navigateUp()
+        }
     }
 
     override fun onDestroyView() {
