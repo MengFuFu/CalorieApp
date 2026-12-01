@@ -1,4 +1,4 @@
-﻿package com.mh.calorie.ui.sport
+package com.mh.calorie.ui.sport
 
 import android.os.Bundle
 import android.view.View
@@ -15,12 +15,12 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.mh.calorie.R
 import com.mh.calorie.core.model.CustomSport
 import com.mh.calorie.core.model.SportDraft
-import com.mh.calorie.data.temp.TempCustomSportRepository
-import com.mh.calorie.data.temp.TempSportDraftRepository
-import com.mh.calorie.data.temp.TempSportRecordRepository
+import com.mh.calorie.core.domain.repository.CustomSportRepository
+import com.mh.calorie.core.domain.repository.SportRecordRepository
 import com.mh.calorie.databinding.FragmentSportLibraryBinding
 import com.mh.calorie.databinding.ItemSportDraftRowBinding
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -32,15 +32,15 @@ import javax.inject.Inject
 class SportLibraryFragment : Fragment(R.layout.fragment_sport_library) {
 
     @Inject
-    lateinit var customRepo: TempCustomSportRepository
-
-    /** 点「＋」只进这里 */
-    @Inject
-    lateinit var draftRepo: TempSportDraftRepository
+    lateinit var customRepo: CustomSportRepository
 
     /** 点「完成」才写这里 */
     @Inject
-    lateinit var recordRepo: TempSportRecordRepository
+    lateinit var recordRepo: SportRecordRepository
+
+    /** 草稿只活在这一次浏览里，页面销毁即丢，所以不进数据层 */
+    private val drafts = MutableStateFlow<List<SportDraft>>(emptyList())
+    private var nextDraftId = 1L
 
     private var customItems: List<CustomSport> = emptyList()
     private var _binding: FragmentSportLibraryBinding? = null
@@ -64,7 +64,7 @@ class SportLibraryFragment : Fragment(R.layout.fragment_sport_library) {
         // 自定义运动一有变化就重刷列表
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                customRepo.items.collect {
+                customRepo.observeAll().collect {
                     customItems = it
                     if (current == SportCategory.CUSTOM) renderList()
                 }
@@ -74,7 +74,7 @@ class SportLibraryFragment : Fragment(R.layout.fragment_sport_library) {
         // 草稿一变：列表打勾 + 底部合计
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                draftRepo.drafts.collect { drafts ->
+                drafts.collect { drafts ->
                     listAdapter.setDrafted(drafts.map { it.name }.toSet())
                     renderTotal(drafts)
                     renderDrafts(drafts)
@@ -108,11 +108,11 @@ class SportLibraryFragment : Fragment(R.layout.fragment_sport_library) {
                 ?.let { runCatching { LocalDateTime.parse(it, DATE_TIME) }.getOrNull() }
                 ?: LocalDateTime.now()
             // 先放草稿，等「完成」再落库
-            draftRepo.add(name, value, unitLabel, kcal, at)
+            drafts.value = drafts.value + SportDraft(nextDraftId++, name, value, unitLabel, kcal, at)
         }
 
         renderList()
-        renderTotal(draftRepo.drafts.value)
+        renderTotal(drafts.value)
 
         requireActivity().onBackPressedDispatcher.addCallback(
             viewLifecycleOwner,
@@ -131,28 +131,31 @@ class SportLibraryFragment : Fragment(R.layout.fragment_sport_library) {
 
     /** 完成：把草稿批量写进记录，再退出页面 */
     private fun finish() {
-        val drafts = draftRepo.drafts.value
-        if (drafts.isEmpty()) {
+        val pending = drafts.value
+        if (pending.isEmpty()) {
             findNavController().navigateUp()
             return
         }
-        drafts.forEach {
-            recordRepo.add(
-                recordedAt = it.recordedAt,
-                name = it.name,
-                quantity = it.quantity,
-                unitLabel = it.unitLabel,
-                kcal = it.kcal
-            )
+        // 写完再退出：放在 viewLifecycleOwner 的 scope 里并 await，避免页面销毁把写操作掐断
+        viewLifecycleOwner.lifecycleScope.launch {
+            pending.forEach {
+                recordRepo.add(
+                    recordedAt = it.recordedAt,
+                    name = it.name,
+                    quantity = it.quantity,
+                    unitLabel = it.unitLabel,
+                    kcal = it.kcal
+                )
+            }
+            drafts.value = emptyList()
+            setDraftsOpen(false)
+            Toast.makeText(
+                requireContext(),
+                getString(R.string.sport_recorded_hint, pending.size),
+                Toast.LENGTH_SHORT
+            ).show()
+            findNavController().navigateUp()
         }
-        draftRepo.clear()
-        setDraftsOpen(false)
-        Toast.makeText(
-            requireContext(),
-            getString(R.string.sport_recorded_hint, drafts.size),
-            Toast.LENGTH_SHORT
-        ).show()
-        findNavController().navigateUp()
     }
 
     /** 面板 + 遮罩一起开关，保证两者永远同步 */
@@ -196,12 +199,12 @@ class SportLibraryFragment : Fragment(R.layout.fragment_sport_library) {
     }
 
     /** 已添加列表：一条一行，右侧垃圾桶删除 */
-    private fun renderDrafts(drafts: List<SportDraft>) {
+    private fun renderDrafts(rows: List<SportDraft>) {
         binding.containerDrafts.removeAllViews()
-        binding.tvDraftEmpty.isVisible = drafts.isEmpty()
-        binding.containerDrafts.isVisible = drafts.isNotEmpty()
+        binding.tvDraftEmpty.isVisible = rows.isEmpty()
+        binding.containerDrafts.isVisible = rows.isNotEmpty()
 
-        drafts.forEach { draft ->
+        rows.forEach { draft ->
             val row = ItemSportDraftRowBinding.inflate(
                 layoutInflater, binding.containerDrafts, false
             )
@@ -213,8 +216,8 @@ class SportLibraryFragment : Fragment(R.layout.fragment_sport_library) {
                 formatNumber(draft.kcal)
             )
             row.btnDelete.setOnClickListener {
-                draftRepo.remove(draft.id)
-                if (draftRepo.drafts.value.isEmpty()) setDraftsOpen(false)
+                drafts.value = drafts.value.filterNot { it.id == draft.id }
+                if (drafts.value.isEmpty()) setDraftsOpen(false)
             }
             binding.containerDrafts.addView(row.root)
         }

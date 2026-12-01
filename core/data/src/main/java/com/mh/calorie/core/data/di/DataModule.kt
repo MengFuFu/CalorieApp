@@ -4,10 +4,14 @@ import com.mh.calorie.core.data.body.BodyMeasurementRepositoryImpl
 import com.mh.calorie.core.data.food.CustomFoodRepositoryImpl
 import com.mh.calorie.core.data.food.FoodLogRepositoryImpl
 import com.mh.calorie.core.data.profile.InMemoryUserProfileRepository
+import com.mh.calorie.core.data.sport.CustomSportRepositoryImpl
+import com.mh.calorie.core.data.sport.SportRecordRepositoryImpl
 import com.mh.calorie.core.data.weight.WeightRecordRepositoryImpl
 import com.mh.calorie.core.domain.repository.BodyMeasurementRepository
 import com.mh.calorie.core.domain.repository.CustomFoodRepository
+import com.mh.calorie.core.domain.repository.CustomSportRepository
 import com.mh.calorie.core.domain.repository.FoodLogRepository
+import com.mh.calorie.core.domain.repository.SportRecordRepository
 import com.mh.calorie.core.domain.repository.UserProfileRepository
 import com.mh.calorie.core.domain.repository.WeightRecordRepository
 import dagger.Binds
@@ -44,4 +48,12 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindBodyMeasurementRepository(impl: BodyMeasurementRepositoryImpl): BodyMeasurementRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSportRecordRepository(impl: SportRecordRepositoryImpl): SportRecordRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCustomSportRepository(impl: CustomSportRepositoryImpl): CustomSportRepository
 }

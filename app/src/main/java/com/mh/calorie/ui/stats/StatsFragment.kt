@@ -1,4 +1,4 @@
-﻿package com.mh.calorie.ui.stats
+package com.mh.calorie.ui.stats
 import com.mh.calorie.core.ui.labelRes
 import com.mh.calorie.core.designsystem.R as DsR
 import android.graphics.Typeface
@@ -23,9 +23,10 @@ import com.mh.calorie.core.model.MealType
 import com.mh.calorie.core.domain.repository.FoodLogRepository
 import com.mh.calorie.core.domain.repository.UserProfileRepository
 import com.mh.calorie.core.model.FoodLog
+import com.mh.calorie.core.model.SportRecord
 import com.mh.calorie.core.model.ofDate
 import com.mh.calorie.core.model.ofMeal
-import com.mh.calorie.data.temp.TempSportRecordRepository
+import com.mh.calorie.core.domain.repository.SportRecordRepository
 import com.mh.calorie.core.domain.repository.WeightRecordRepository
 import com.mh.calorie.core.model.UserProfile
 import com.mh.calorie.core.model.WeightRecord
@@ -61,7 +62,8 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
     private var profile: UserProfile = UserProfile()
 
     @Inject
-    lateinit var sportRepo: TempSportRecordRepository
+    lateinit var sportRepo: SportRecordRepository
+    private var sportRecords: List<SportRecord> = emptyList()
 
     private var date: LocalDate = LocalDate.now()
     private var meal: MealType = MealType.BREAKFAST
@@ -137,7 +139,10 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 // 运动记录一变（记运动页保存后）立刻刷新
-                sportRepo.records.collect { renderSport() }
+                sportRepo.observeAll().collect { snapshot ->
+                    sportRecords = snapshot
+                    renderSport()
+                }
             }
         }
     }
@@ -238,7 +243,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
 
     /** 运动卡：当天合计 + 按运动名去重计数 + 逐条列表 */
     private fun renderSport() {
-        val logs = sportRepo.all().filter { it.date == date }
+        val logs = sportRecords.filter { it.date == date }
         val totalKcal = logs.sumOf { it.kcal.toDouble() }.toFloat()
         val kinds = logs.map { it.name }.distinct().size
 

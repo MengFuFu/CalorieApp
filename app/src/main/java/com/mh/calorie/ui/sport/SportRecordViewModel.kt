@@ -2,7 +2,8 @@ package com.mh.calorie.ui.sport
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mh.calorie.data.temp.TempSportRecordRepository
+import com.mh.calorie.core.domain.repository.SportRecordRepository
+import com.mh.calorie.core.model.SportRecord
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +16,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SportRecordViewModel @Inject constructor(
-    private val repo: TempSportRecordRepository
+    private val repo: SportRecordRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SportRecordUiState())
@@ -23,10 +24,16 @@ class SportRecordViewModel @Inject constructor(
 
     private var month: YearMonth = YearMonth.now()
 
+    /** 仓库最新快照：refresh() 是纯计算，输入来自这里 */
+    private var records: List<SportRecord> = emptyList()
+
     init {
         // 仓库一变就重算，保存后页面自动刷新
         viewModelScope.launch {
-            repo.records.collect { refresh() }
+            repo.observeAll().collect {
+                records = it
+                refresh()
+            }
         }
     }
 
@@ -43,7 +50,7 @@ class SportRecordViewModel @Inject constructor(
     }
 
     private fun refresh() {
-        val monthRecords = repo.all().filter { YearMonth.from(it.date) == month }
+        val monthRecords = records.filter { YearMonth.from(it.date) == month }
 
         val groups = monthRecords
             .groupBy { it.date }

@@ -9,7 +9,7 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.mh.calorie.R
-import com.mh.calorie.data.temp.TempSportRecordRepository
+import com.mh.calorie.core.domain.repository.SportRecordRepository
 import com.mh.calorie.data.temp.TempTargetRepository
 import com.mh.calorie.databinding.FragmentHomeBinding
 import dagger.hilt.android.AndroidEntryPoint
@@ -22,6 +22,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.mh.calorie.core.domain.repository.FoodLogRepository
 import com.mh.calorie.core.model.FoodLog
+import com.mh.calorie.core.model.SportRecord
 import com.mh.calorie.core.model.ofDate
 import kotlinx.coroutines.launch
 
@@ -32,7 +33,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     lateinit var foodRepo: FoodLogRepository
     private var allLogs: List<FoodLog> = emptyList()
     @Inject
-    lateinit var sportRepo: TempSportRecordRepository
+    lateinit var sportRepo: SportRecordRepository
+    private var allSports: List<SportRecord> = emptyList()
     @Inject
     lateinit var targetRepo: TempTargetRepository
 
@@ -54,6 +56,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 foodRepo.observeAll().collect { snapshot ->
                     allLogs = snapshot
+                    render()
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                sportRepo.observeAll().collect { snapshot ->
+                    allSports = snapshot
                     render()
                 }
             }
@@ -84,7 +94,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val fat = logs.sumOf { it.fatGram.toDouble() }.toFloat()
 
         // 当日运动消耗
-        val burned = sportRepo.all()
+        val burned = allSports
             .filter { it.date == today }
             .sumOf { it.kcal.toDouble() }
             .toFloat()

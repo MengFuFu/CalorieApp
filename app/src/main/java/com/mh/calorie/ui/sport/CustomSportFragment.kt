@@ -1,4 +1,4 @@
-﻿package com.mh.calorie.ui.sport
+package com.mh.calorie.ui.sport
 
 import android.net.Uri
 import android.os.Bundle
@@ -8,12 +8,14 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.mh.calorie.R
 import com.mh.calorie.core.model.CustomSport
-import com.mh.calorie.data.temp.TempCustomSportRepository
+import com.mh.calorie.core.domain.repository.CustomSportRepository
 import com.mh.calorie.databinding.FragmentCustomSportBinding
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** 添加自定义运动：名称 / 时长 / 热量 / 照片，四个字段一页表单 */
@@ -24,7 +26,7 @@ class CustomSportFragment : Fragment(R.layout.fragment_custom_sport) {
     private val binding get() = _binding!!
 
     @Inject
-    lateinit var customRepo: TempCustomSportRepository
+    lateinit var customRepo: CustomSportRepository
 
     private var photoUri: Uri? = null
 
@@ -64,9 +66,11 @@ class CustomSportFragment : Fragment(R.layout.fragment_custom_sport) {
                 return toast(R.string.custom_sport_err_range)
         }
 
-        customRepo.add(CustomSport(name, minutes!!, kcal!!, photoUri?.toString()))
-        toast(R.string.custom_sport_added)
-        findNavController().navigateUp()
+        viewLifecycleOwner.lifecycleScope.launch {
+            customRepo.add(CustomSport(name, minutes!!, kcal!!, photoUri?.toString()))
+            toast(R.string.custom_sport_added)
+            findNavController().navigateUp()
+        }
     }
 
     private fun toast(resId: Int) {
