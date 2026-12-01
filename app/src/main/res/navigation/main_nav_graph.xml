@@ -126,18 +126,17 @@
 
     <fragment
         android:id="@+id/foodLibraryFragment"
-        android:name="com.mh.calorie.ui.food.FoodLibraryFragment"
+        android:name="com.mh.calorie.feature.food.FoodLibraryFragment"
         android:label="@string/food_title">
-
-        <action
-            android:id="@+id/action_foodLibraryFragment_to_customFoodFragment"
-            app:destination="@id/customFoodFragment" />
     </fragment>
 
     <fragment
         android:id="@+id/customFoodFragment"
-        android:name="com.mh.calorie.ui.food.CustomFoodFragment"
-        android:label="@string/custom_food_title" />
+        android:name="com.mh.calorie.feature.food.CustomFoodFragment"
+        android:label="@string/custom_food_title">
+        <!-- feature 通过 momo://food/custom 跳进来，不引用彼此 R.id -->
+        <deepLink app:uri="momo://food/custom" />
+    </fragment>
 
     <fragment
         android:id="@+id/loginFragment"

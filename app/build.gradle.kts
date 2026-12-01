@@ -85,4 +85,6 @@ dependencies {
 
     implementation(project(":core:designsystem"))
     implementation(project(":core:data"))   // 唯一装配点：让 Hilt 看见 FoodLogRepositoryImpl
+    implementation(project(":core:ui"))
+    implementation(project(":feature:food"))
 }

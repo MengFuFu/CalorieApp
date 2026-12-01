@@ -1,6 +1,8 @@
 package com.mh.calorie.core.data.di
 
+import com.mh.calorie.core.data.food.CustomFoodRepositoryImpl
 import com.mh.calorie.core.data.food.FoodLogRepositoryImpl
+import com.mh.calorie.core.domain.repository.CustomFoodRepository
 import com.mh.calorie.core.domain.repository.FoodLogRepository
 import dagger.Binds
 import dagger.Module
@@ -21,4 +23,7 @@ abstract class DataModule {
     @Singleton
     abstract fun bindFoodLogRepository(iml: FoodLogRepositoryImpl): FoodLogRepository
 
+    @Binds
+    @Singleton
+    abstract fun bindCustomFoodRepository(impl: CustomFoodRepositoryImpl): CustomFoodRepository
 }

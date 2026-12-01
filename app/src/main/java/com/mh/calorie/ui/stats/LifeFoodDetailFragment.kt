@@ -14,14 +14,13 @@ import com.mh.calorie.core.domain.repository.FoodLogRepository
 import com.mh.calorie.core.model.FoodLog
 import com.mh.calorie.core.model.ofDate
 import com.mh.calorie.databinding.FragmentLifeFoodDetailBinding
-import com.mh.calorie.ui.common.labelRes
+import com.mh.calorie.core.ui.labelRes
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
-import com.mh.calorie.core.model.ofDate
 
 /** 生活美食「全部」：选一天，横滑看这天的每一餐 */
 @AndroidEntryPoint
@@ -38,13 +37,14 @@ class LifeFoodDetailFragment : Fragment(R.layout.fragment_life_food_detail) {
     private var logs: List<FoodLog> = emptyList()
 
     private var startIndex = 0
+    /** 是否已经把第一份数据交给 adapter（区分“首次加载”和“后续变化”） */
+    private var submitted = false
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentLifeFoodDetailBinding.bind(view)
 
         startIndex = arguments?.getInt(ARG_INDEX) ?: 0
         date = arguments?.getString(ARG_DATE)?.let { LocalDate.parse(it) } ?: LocalDate.now()
-        logs = logs.ofDate(date).sortedBy { it.recordedAt }
 
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
         binding.btnMore.setOnClickListener {
@@ -60,13 +60,24 @@ class LifeFoodDetailFragment : Fragment(R.layout.fragment_life_food_detail) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 foodRepo.observeAll().collect { snapshot ->
                     val newLogs = snapshot.ofDate(date).sortedBy { it.recordedAt }
-                    if(newLogs == logs) return@collect //避免翻页时被打断
-                    logs = newLogs
-                    adapter.submit(logs)
-                    if(logs.isNotEmpty()) {
-                        binding.pager.setCurrentItem(startIndex.coerceIn(0, logs.lastIndex), false)
+
+                    // 首次一定要提交（哪怕是空列表），否则 adapter 永远拿不到数据
+                    if (!submitted || newLogs != logs) {
+                        val firstLoad = logs.isEmpty() && newLogs.isNotEmpty()
+                        logs = newLogs
+                        adapter.submit(logs)
+                        submitted = true
+
+                        // 只有「第一次拿到数据」才定位到入口页；
+                        // 之后别处 +1/−1 引起的变化不能把用户翻到的页拽回去
+                        if (firstLoad) {
+                            binding.pager.setCurrentItem(startIndex.coerceIn(0, logs.lastIndex), false)
+                        }
                     }
-                    renderHeader(startIndex.coerceIn(0, logs.lastIndex.coerceAtLeast(0)))
+
+                    // 标题/页码每次都要渲染：空数据的那天也要显示「2026.11.23」
+                    val pos = binding.pager.currentItem.coerceIn(0, (logs.size - 1).coerceAtLeast(0))
+                    renderHeader(pos)
                 }
             }
         }

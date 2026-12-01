@@ -7,6 +7,7 @@ import com.mh.calorie.core.model.ofDate
 import com.mh.calorie.core.model.ofMeal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -31,7 +32,7 @@ class FoodLogRepositoryImpl @Inject constructor() : FoodLogRepository {
     private val _logs = MutableStateFlow<List<FoodLog>>(emptyList())
     private var nextId = 1L
 
-    override fun observeAll(): Flow<List<FoodLog>> = _logs
+    override fun observeAll(): Flow<List<FoodLog>> = _logs.asStateFlow()
 
     override fun observeByDate(date: LocalDate): Flow<List<FoodLog>> =
         _logs.map { it.ofDate(date) }.distinctUntilChanged()

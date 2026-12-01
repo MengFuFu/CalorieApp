@@ -1,5 +1,5 @@
 ﻿package com.mh.calorie.ui.stats
-
+import com.mh.calorie.core.ui.labelRes
 import com.mh.calorie.core.designsystem.R as DsR
 import android.graphics.Typeface
 import android.os.Bundle

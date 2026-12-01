@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 餐次文案：全 App 只有这一份 -->
+    <string name="stats_meal_breakfast">早餐</string>
+    <string name="stats_meal_lunch">午餐</string>
+    <string name="stats_meal_dinner">晚餐</string>
+    <string name="stats_meal_snack">加餐</string>
+</resources>
