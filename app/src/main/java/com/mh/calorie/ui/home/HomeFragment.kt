@@ -1,5 +1,7 @@
 package com.mh.calorie.ui.home
 
+import android.net.Uri
+import com.mh.calorie.core.navigation.MomoRoute
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -136,7 +138,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.cardFoodPk.setOnClickListener { comingSoon("食物 PK", "M13") }
 
         val toWeight: () -> Unit = {
-            findNavController().navigate(R.id.action_homeFragment_to_weightRecordFragment)
+            findNavController().navigate(Uri.parse(MomoRoute.WEIGHT_RECORD))
         }
         binding.cardWeight.setOnClickListener { toWeight() }
         binding.btnRecordWeight.setOnClickListener { toWeight() }

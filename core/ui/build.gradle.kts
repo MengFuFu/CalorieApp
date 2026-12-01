@@ -1,11 +1,20 @@
 plugins {
-    id("calorie.android.library")   // androidx core-ktx / coroutines / junit 已由约定插件带上
+    id("calorie.android.library")
 }
 
 android {
     namespace = "com.mh.calorie.core.ui"
+
+    buildFeatures {
+        // DialogInfoTextBinding / SheetDateWheelBinding 由这个开关生成
+        viewBinding = true
+    }
 }
 
 dependencies {
-    api(project(":core:model"))     // MealType 出现在公开签名里
+    // MealType 出现在 MealTypeUi 的公开签名里，必须 api
+    api(project(":core:model"))
+    // 两个对话框直接继承 Material 的 xxxDialogFragment，消费方编不过就要这个 api
+    api(project(":core:designsystem"))
+    implementation(libs.androidx.fragment.ktx)
 }

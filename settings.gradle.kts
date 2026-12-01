@@ -43,7 +43,7 @@ include(":core:navigation")
 include(":core:data")
 //
 //include(":feature:home")
-//include(":feature:record")
+include(":feature:record")
 include(":feature:food")
 //include(":feature:sport")
 //include(":feature:water")

@@ -14,9 +14,6 @@
         android:label="@string/page_title_home">
 
         <!-- 首页「体重」卡 / 「记体重」按钮都走这一条 -->
-        <action
-            android:id="@+id/action_homeFragment_to_weightRecordFragment"
-            app:destination="@id/weightRecordFragment" />
 
         <action
             android:id="@+id/action_homeFragment_to_sportRecordFragment"
@@ -37,27 +34,25 @@
 
     <fragment
         android:id="@+id/weightRecordFragment"
-        android:name="com.mh.calorie.ui.weight.record.WeightRecordFragment"
+        android:name="com.mh.calorie.feature.record.record.WeightRecordFragment"
         android:label="@string/weight_record_title">
 
         <!-- 历史体重「查看更多」 -->
-        <action
-            android:id="@+id/action_weightRecordFragment_to_weightHistoryFragment"
-            app:destination="@id/weightHistoryFragment" />
-
-        <action
-            android:id="@+id/action_weightRecordFragment_to_bodyHistoryFragment"
-            app:destination="@id/bodyHistoryFragment" />
+        <deepLink app:uri="momo://record/weight" />
     </fragment>
 
     <fragment
         android:id="@+id/weightHistoryFragment"
-        android:name="com.mh.calorie.ui.weight.history.WeightHistoryFragment"
-        android:label="@string/weight_history_title" />
+        android:name="com.mh.calorie.feature.record.history.WeightHistoryFragment"
+        android:label="@string/weight_history_title">
+        <deepLink app:uri="momo://record/weight-history" />
+    </fragment>
     <fragment
         android:id="@+id/bodyHistoryFragment"
-        android:name="com.mh.calorie.ui.weight.history.BodyHistoryFragment"
-        android:label="@string/body_history_title" />
+        android:name="com.mh.calorie.feature.record.history.BodyHistoryFragment"
+        android:label="@string/body_history_title">
+        <deepLink app:uri="momo://record/body-history" />
+    </fragment>
 
     <fragment
         android:id="@+id/planFragment"

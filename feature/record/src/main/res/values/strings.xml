@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_back">返回</string>
+    <string name="action_close">关闭</string>
+    <string name="action_save">保存</string>
+    <string name="bfp_help_body" formatted="false">体脂率（BFP）是人体脂肪含量占体重的百分比，直接反映人体脂肪水平，是评价肥胖的精准指标。体脂率测量的最佳时间是早晨，最好是刚从充足的睡眠（7~8小时）中醒来，此时体重和腰围等的测量数据是最准确的，即测量体脂率准确性最高。\n\n依据《中国居民膳食指南(2022)》，成人正常体脂范围：女性25%~30%、男性15%~20%。</string>
+    <string name="bfp_help_title">体脂率</string>
+    <string name="bmi_help_body">身体质量指数（BMI）是目前国际上常用的肥胖衡量标准。使用的是更适合亚洲人体质的衡量标准。</string>
+    <string name="bmi_help_formula">BMI=体重（kg)/身高（m)^2</string>
+    <string name="bmi_help_title">BMI 指数</string>
+    <string name="body_add_action">记录该项围度</string>
+    <string name="body_arm">手臂围</string>
+    <string name="body_calf">小腿围</string>
+    <string name="body_chart_empty">还没有记录过围度哦</string>
+    <string name="body_chest">胸围</string>
+    <string name="body_cm_value">%1$s cm</string>
+    <string name="body_hip">臀围</string>
+    <string name="body_history_empty">还没有记录过围度哦</string>
+    <string name="body_history_go_record">去记录</string>
+    <string name="body_history_title">历史围度</string>
+    <string name="body_input_empty">至少填写一项围度</string>
+    <string name="body_input_hint">输入数值</string>
+    <string name="body_more">查看更多</string>
+    <string name="body_my_title">我的围度</string>
+    <string name="body_range_hint">围度请在 1~300cm 之间</string>
+    <string name="body_record_action">记录围度</string>
+    <string name="body_thigh">大腿围</string>
+    <string name="body_unit_cm">cm</string>
+    <string name="body_value_cm">%1$scm</string>
+    <string name="body_value_empty">--</string>
+    <string name="body_waist">腰围</string>
+    <string name="keypad_delete">删除</string>
+    <string name="profile_weight_start">初始体重</string>
+    <string name="profile_weight_target">目标体重</string>
+    <string name="sheet_field_weight">体重</string>
+    <string name="unit_kg">kg</string>
+    <string name="weight_bmi">BMI 指数</string>
+    <string name="weight_body_fat">体脂率</string>
+    <string name="weight_body_fat_empty">——</string>
+    <string name="weight_body_fat_value">体脂率 %1$s</string>
+    <string name="weight_changed">累计变化 %1$s 公斤</string>
+    <string name="weight_current">当前体重</string>
+    <string name="weight_edit_start">修改初始体重</string>
+    <string name="weight_edit_target">修改目标体重</string>
+    <string name="weight_history">历史体重</string>
+    <string name="weight_history_empty">还没有记录过体重哦</string>
+    <string name="weight_history_go_record">去记录</string>
+    <string name="weight_history_title">历史体重</string>
+    <string name="weight_kg_value">%1$s公斤</string>
+    <string name="weight_month_next">下一个月</string>
+    <string name="weight_month_prev">上一个月</string>
+    <string name="weight_more">查看更多</string>
+    <string name="weight_percent">%1$d%%</string>
+    <string name="weight_progress_gain">增重进度</string>
+    <string name="weight_progress_lose">减重进度</string>
+    <string name="weight_range_hint">正常体重在20公斤~300公斤之间</string>
+    <string name="weight_range_month">近一月</string>
+    <string name="weight_range_week">近一周</string>
+    <string name="weight_record_action">+ 记录体重</string>
+    <string name="weight_record_title">体重数值记录</string>
+    <string name="weight_tab_measure">围度</string>
+    <string name="weight_tab_weight">体重</string>
+    <string name="weight_unit_kg">kg</string>
+</resources>

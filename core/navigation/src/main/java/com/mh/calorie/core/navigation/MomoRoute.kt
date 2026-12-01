@@ -7,4 +7,8 @@ package com.mh.calorie.core.navigation
 object MomoRoute {
     const val FOOD_LIBRARY = "momo://food/library"
     const val CUSTOM_FOOD = "momo://food/custom"
+
+    const val WEIGHT_RECORD = "momo://record/weight"
+    const val WEIGHT_HISTORY = "momo://record/weight-history"
+    const val BODY_HISTORY = "momo://record/body-history"
 }
