@@ -1,4 +1,4 @@
-package com.mh.calorie.ui.sport
+package com.mh.calorie.feature.sport
 
 import com.mh.calorie.core.designsystem.R as DsR
 
@@ -6,8 +6,8 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
-import com.mh.calorie.R
-import com.mh.calorie.databinding.ItemSportCategoryBinding
+import com.mh.calorie.feature.sport.R
+import com.mh.calorie.feature.sport.databinding.ItemSportCategoryBinding
 
 /** 左侧分类：单选，选中行白底 + 深色字加粗 */
 class SportCategoryAdapter(

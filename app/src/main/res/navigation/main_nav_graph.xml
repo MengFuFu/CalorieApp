@@ -15,13 +15,6 @@
 
         <!-- 首页「体重」卡 / 「记体重」按钮都走这一条 -->
 
-        <action
-            android:id="@+id/action_homeFragment_to_sportRecordFragment"
-            app:destination="@id/sportRecordFragment" />
-
-        <action
-            android:id="@+id/action_homeFragment_to_sportLibraryFragment"
-            app:destination="@id/sportLibraryFragment" />
 
         <action
             android:id="@+id/action_homeFragment_to_waterFragment"
@@ -85,28 +78,23 @@
 
     <fragment
         android:id="@+id/sportRecordFragment"
-        android:name="com.mh.calorie.ui.sport.SportRecordFragment"
+        android:name="com.mh.calorie.feature.sport.SportRecordFragment"
         android:label="@string/sport_record_title">
-
-        <action
-            android:id="@+id/action_sportRecordFragment_to_sportLibraryFragment"
-            app:destination="@id/sportLibraryFragment" />
+        <deepLink app:uri="momo://sport/record" />
     </fragment>
 
     <fragment
         android:id="@+id/sportLibraryFragment"
-        android:name="com.mh.calorie.ui.sport.SportLibraryFragment"
+        android:name="com.mh.calorie.feature.sport.SportLibraryFragment"
         android:label="@string/sport_library_title">
-
-        <action
-            android:id="@+id/action_sportLibraryFragment_to_customSportFragment"
-            app:destination="@id/customSportFragment" />
+        <deepLink app:uri="momo://sport/library" />
     </fragment>
 
     <fragment
         android:id="@+id/customSportFragment"
-        android:name="com.mh.calorie.ui.sport.CustomSportFragment"
+        android:name="com.mh.calorie.feature.sport.CustomSportFragment"
         android:label="@string/custom_sport_title">
+        <deepLink app:uri="momo://sport/custom" />
         <argument
             android:name="dummy"
             android:defaultValue=""

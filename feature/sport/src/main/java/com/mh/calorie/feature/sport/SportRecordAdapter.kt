@@ -1,12 +1,12 @@
-package com.mh.calorie.ui.sport
+package com.mh.calorie.feature.sport
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.mh.calorie.databinding.ItemSportDayBinding
-import com.mh.calorie.databinding.ItemSportRecordRowBinding
+import com.mh.calorie.feature.sport.databinding.ItemSportDayBinding
+import com.mh.calorie.feature.sport.databinding.ItemSportRecordRowBinding
 
 /** 一天一张卡，卡内逐条运动 */
 class SportRecordAdapter : ListAdapter<SportDayGroup, SportRecordAdapter.DayHolder>(DIFF) {

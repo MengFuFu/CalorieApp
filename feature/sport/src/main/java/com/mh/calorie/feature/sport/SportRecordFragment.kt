@@ -1,5 +1,7 @@
-package com.mh.calorie.ui.sport
+package com.mh.calorie.feature.sport
 
+import com.mh.calorie.core.navigation.MomoRoute
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -11,8 +13,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.mh.calorie.R
-import com.mh.calorie.databinding.FragmentSportRecordBinding
+import com.mh.calorie.feature.sport.R
+import com.mh.calorie.feature.sport.databinding.FragmentSportRecordBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -37,7 +39,7 @@ class SportRecordFragment : Fragment(R.layout.fragment_sport_record) {
         binding.btnPrevMonth.setOnClickListener { viewModel.previousMonth() }
         binding.btnNextMonth.setOnClickListener { viewModel.nextMonth() }
         binding.btnGoRecord.setOnClickListener {
-            findNavController().navigate(R.id.action_sportRecordFragment_to_sportLibraryFragment)
+            findNavController().navigate(Uri.parse(MomoRoute.SPORT_LIBRARY))
         }
 
         binding.rvRecords.layoutManager = LinearLayoutManager(requireContext())

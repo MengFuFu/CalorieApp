@@ -11,4 +11,13 @@ object MomoRoute {
     const val WEIGHT_RECORD = "momo://record/weight"
     const val WEIGHT_HISTORY = "momo://record/weight-history"
     const val BODY_HISTORY = "momo://record/body-history"
+
+    /** 杩愬姩璁板綍锛堝綋鏈堟眹鎬伙級 */
+    const val SPORT_RECORD = "momo://sport/record"
+
+    /** 杩愬姩搴擄紙璁颁竴娆¤繍鍔級 */
+    const val SPORT_LIBRARY = "momo://sport/library"
+
+    /** 鏂板鑷畾涔夎繍鍔?*/
+    const val CUSTOM_SPORT = "momo://sport/custom"
 }

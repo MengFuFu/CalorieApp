@@ -1,4 +1,4 @@
-package com.mh.calorie.ui.sport
+package com.mh.calorie.feature.sport
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

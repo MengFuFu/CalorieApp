@@ -1,4 +1,4 @@
-package com.mh.calorie.ui.sport
+package com.mh.calorie.feature.sport
 
 import com.mh.calorie.core.designsystem.R as DsR
 
@@ -13,8 +13,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.mh.calorie.R
-import com.mh.calorie.databinding.SheetSportInputBinding
+import com.mh.calorie.feature.sport.R
+import com.mh.calorie.feature.sport.databinding.SheetSportInputBinding
 import com.mh.calorie.core.ui.input.DateWheelSheet
 import dagger.hilt.android.AndroidEntryPoint
 import java.time.LocalDateTime

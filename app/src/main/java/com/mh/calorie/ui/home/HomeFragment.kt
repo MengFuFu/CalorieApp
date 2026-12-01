@@ -154,10 +154,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.btnRecordWeight.setOnClickListener { toWeight() }
 
         binding.cardSport.setOnClickListener {
-            findNavController().navigate(R.id.action_homeFragment_to_sportRecordFragment)
+            findNavController().navigate(Uri.parse(MomoRoute.SPORT_RECORD))
         }
         binding.btnRecordSport.setOnClickListener {
-            findNavController().navigate(R.id.action_homeFragment_to_sportLibraryFragment)
+            findNavController().navigate(Uri.parse(MomoRoute.SPORT_LIBRARY))
         }
 
         binding.cardFasting.setOnClickListener { comingSoon("断食计划", "M9") }

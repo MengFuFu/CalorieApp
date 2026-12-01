@@ -1,4 +1,4 @@
-package com.mh.calorie.ui.sport
+package com.mh.calorie.feature.sport
 
 
 /** 一条运动记录（已格式化成字符串，Adapter 直接用） */

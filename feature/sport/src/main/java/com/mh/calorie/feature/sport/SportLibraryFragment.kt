@@ -1,5 +1,7 @@
-package com.mh.calorie.ui.sport
+package com.mh.calorie.feature.sport
 
+import com.mh.calorie.core.navigation.MomoRoute
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -12,13 +14,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.mh.calorie.R
+import com.mh.calorie.feature.sport.R
 import com.mh.calorie.core.model.CustomSport
 import com.mh.calorie.core.model.SportDraft
 import com.mh.calorie.core.domain.repository.CustomSportRepository
 import com.mh.calorie.core.domain.repository.SportRecordRepository
-import com.mh.calorie.databinding.FragmentSportLibraryBinding
-import com.mh.calorie.databinding.ItemSportDraftRowBinding
+import com.mh.calorie.feature.sport.databinding.FragmentSportLibraryBinding
+import com.mh.calorie.feature.sport.databinding.ItemSportDraftRowBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -241,7 +243,7 @@ class SportLibraryFragment : Fragment(R.layout.fragment_sport_library) {
     }
 
     private fun openCustomAdd() {
-        findNavController().navigate(R.id.action_sportLibraryFragment_to_customSportFragment)
+        findNavController().navigate(Uri.parse(MomoRoute.CUSTOM_SPORT))
     }
 
     /** 自定义运动 → 统一模型：把「200 kcal / 30 分钟」折算成 kcalPer10Min，展示基准仍是 30 分钟 */

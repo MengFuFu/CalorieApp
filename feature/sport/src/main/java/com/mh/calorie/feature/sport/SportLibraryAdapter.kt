@@ -1,4 +1,4 @@
-package com.mh.calorie.ui.sport
+package com.mh.calorie.feature.sport
 
 import com.mh.calorie.core.designsystem.R as DsR
 
@@ -9,8 +9,8 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.mh.calorie.R
-import com.mh.calorie.databinding.ItemSportLibraryRowBinding
+import com.mh.calorie.feature.sport.R
+import com.mh.calorie.feature.sport.databinding.ItemSportLibraryRowBinding
 import java.util.Locale
 
 /** 右侧运动列表；已加入草稿的行显示绿色对勾 */

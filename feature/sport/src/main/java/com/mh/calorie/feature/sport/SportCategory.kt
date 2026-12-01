@@ -1,7 +1,7 @@
-package com.mh.calorie.ui.sport
+package com.mh.calorie.feature.sport
 
 import androidx.annotation.StringRes
-import com.mh.calorie.R
+import com.mh.calorie.feature.sport.R
 
 /** 计量单位：min 永远有；其余四个按运动类型分配 */
 enum class SportUnit(@StringRes val labelRes: Int) {
