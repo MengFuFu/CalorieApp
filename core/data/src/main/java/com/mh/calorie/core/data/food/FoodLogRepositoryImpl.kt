@@ -5,8 +5,8 @@ import com.mh.calorie.core.model.FoodLog
 import com.mh.calorie.core.model.MealType
 import com.mh.calorie.core.model.ofDate
 import com.mh.calorie.core.model.ofMeal
-import jakarta.inject.Inject
-import jakarta.inject.Singleton
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

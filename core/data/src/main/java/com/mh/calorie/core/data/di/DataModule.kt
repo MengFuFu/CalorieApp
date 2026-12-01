@@ -1,9 +1,11 @@
 package com.mh.calorie.core.data.di
 
+import com.mh.calorie.core.data.body.BodyMeasurementRepositoryImpl
 import com.mh.calorie.core.data.food.CustomFoodRepositoryImpl
 import com.mh.calorie.core.data.food.FoodLogRepositoryImpl
 import com.mh.calorie.core.data.profile.InMemoryUserProfileRepository
 import com.mh.calorie.core.data.weight.WeightRecordRepositoryImpl
+import com.mh.calorie.core.domain.repository.BodyMeasurementRepository
 import com.mh.calorie.core.domain.repository.CustomFoodRepository
 import com.mh.calorie.core.domain.repository.FoodLogRepository
 import com.mh.calorie.core.domain.repository.UserProfileRepository
@@ -25,7 +27,7 @@ abstract class DataModule {
 
     @Binds
     @Singleton
-    abstract fun bindFoodLogRepository(iml: FoodLogRepositoryImpl): FoodLogRepository
+    abstract fun bindFoodLogRepository(impl: FoodLogRepositoryImpl): FoodLogRepository
 
     @Binds
     @Singleton
@@ -38,4 +40,8 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindUserProfileRepository(impl: InMemoryUserProfileRepository): UserProfileRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindBodyMeasurementRepository(impl: BodyMeasurementRepositoryImpl): BodyMeasurementRepository
 }

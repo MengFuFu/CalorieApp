@@ -1,6 +1,7 @@
 package com.mh.calorie.core.data.weight
 
 import app.cash.turbine.test
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -15,14 +16,14 @@ class WeightRecordRepositoryImplTest {
     @Test
     fun `同一天再记一条不覆盖历史`() = runTest {
         val today = LocalDate.now()
+        // 实现里带演示数据，所以不能假设「今天 0 条」——用增量断言
+        val before = repo.observeAll().first().count { it.date == today }
+
         repo.add(today.atTime(9, 0), 51.0f)
         repo.add(today.atTime(21, 0), 52.0f)
 
-        repo.observeAll().test {
-            val list = awaitItem()
-            assertEquals(2, list.count { it.date == today })
-            cancelAndIgnoreRemainingEvents()
-        }
+        val after = repo.observeAll().first().count { it.date == today }
+        assertEquals(before + 2, after)
     }
 
     @Test
@@ -34,7 +35,7 @@ class WeightRecordRepositoryImplTest {
         repo.observeAll().test {
             val sameMinute = awaitItem().filter { it.date == LocalDate.of(2030, 1, 1) }
             assertEquals(2, sameMinute.size)
-            // 第二条的 recordedAt 被顺延过，所以「当天最新」拿到的是 51.0
+            // 第二条的 recordedAt 被顺延过秒，所以「当天最新」拿到的是 51.0
             assertEquals(51.0f, sameMinute.maxByOrNull { it.recordedAt }!!.weightKg, 0.01f)
             cancelAndIgnoreRemainingEvents()
         }

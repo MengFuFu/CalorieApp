@@ -1,11 +1,14 @@
 package com.mh.calorie.ui.weight.history
 
 import androidx.lifecycle.ViewModel
-import com.mh.calorie.data.temp.TempBodyMeasurementRepository
+import androidx.lifecycle.viewModelScope
+import com.mh.calorie.core.domain.repository.BodyMeasurementRepository
+import com.mh.calorie.core.model.BodyMeasurement
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -13,7 +16,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class BodyHistoryViewModel @Inject constructor(
-    private val repo: TempBodyMeasurementRepository
+    private val repo: BodyMeasurementRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BodyHistoryUiState())
@@ -21,8 +24,16 @@ class BodyHistoryViewModel @Inject constructor(
 
     private var month: YearMonth = YearMonth.now()
 
+    /** 记录快照，翻月时不用重新订阅 */
+    private var records: List<BodyMeasurement> = emptyList()
+
     init {
-        refresh()
+        viewModelScope.launch {
+            repo.observeAll().collect { list ->
+                records = list
+                refresh()
+            }
+        }
     }
 
     fun previousMonth() {
@@ -32,20 +43,20 @@ class BodyHistoryViewModel @Inject constructor(
 
     fun nextMonth() {
         // 到当前月就停，避免翻到「未来的空月份」
-        if(month >= YearMonth.now()) return
+        if (month >= YearMonth.now()) return
         month = month.plusMonths(1)
         refresh()
     }
 
     private fun refresh() {
-        val groups = repo.records.value
+        val groups = records
             .filter { YearMonth.from(it.date) == month }
             .groupBy { it.date }
             .toSortedMap(reverseOrder()) // 日期倒序：今天在最上面
-            .map { (date, list) ->
+            .map { (date, sameDay) ->
                 BodyDayGroup(
                     dateText = date.format(DAY_FORMAT),
-                    rows = list.sortedByDescending { it.recordedAt }.map {
+                    rows = sameDay.sortedByDescending { it.recordedAt }.map {
                         BodyHistoryRow(
                             time = it.recordedAt.format(TIME_FORMAT),
                             part = it.part,
