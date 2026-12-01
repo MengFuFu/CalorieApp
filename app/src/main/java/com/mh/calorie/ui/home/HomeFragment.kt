@@ -10,7 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.mh.calorie.R
 import com.mh.calorie.core.domain.repository.SportRecordRepository
-import com.mh.calorie.data.temp.TempTargetRepository
+import com.mh.calorie.core.domain.repository.TargetRepository
 import com.mh.calorie.databinding.FragmentHomeBinding
 import dagger.hilt.android.AndroidEntryPoint
 import java.time.LocalDate
@@ -23,6 +23,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.mh.calorie.core.domain.repository.FoodLogRepository
 import com.mh.calorie.core.model.FoodLog
 import com.mh.calorie.core.model.SportRecord
+import com.mh.calorie.core.model.NutritionTarget
 import com.mh.calorie.core.model.ofDate
 import kotlinx.coroutines.launch
 
@@ -36,7 +37,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     lateinit var sportRepo: SportRecordRepository
     private var allSports: List<SportRecord> = emptyList()
     @Inject
-    lateinit var targetRepo: TempTargetRepository
+    lateinit var targetRepo: TargetRepository
+
+    private var target: NutritionTarget = NutritionTarget.DEFAULT
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
@@ -64,6 +67,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 sportRepo.observeAll().collect { snapshot ->
                     allSports = snapshot
+                    render()
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                targetRepo.observe().collect { snapshot ->
+                    target = snapshot
                     render()
                 }
             }
@@ -99,24 +110,24 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             .sumOf { it.kcal.toDouble() }
             .toFloat()
 
-        val target = targetRepo.targetCalorie
+        val targetKcal = target.calorieKcal
         // 还可以吃 = 目标 + 运动 − 已摄入
-        val remain = target + burned - intake
+        val remain = targetKcal + burned - intake
 
         binding.tvRemainingKcal.text = remain.coerceAtLeast(0f).roundToInt().toString()
         binding.tvIntakeKcal.text = getString(R.string.home_kcal_value, intake.roundToInt())
         binding.tvBurnedKcal.text = getString(R.string.home_kcal_value, burned.roundToInt())
 
         // 圆弧进度：吃掉的占「目标 + 运动」的比例，超了由控件自己夹到 1
-        val budget = target + burned
+        val budget = targetKcal + burned
         binding.arcGauge.setProgress(if (budget <= 0f) 0f else intake / budget)
 
         // 三条宏量
-        renderMacro(binding, carb, targetRepo.carbTargetG,
+        renderMacro(binding, carb, target.carbG,
             binding.pbCarb::setProgress, binding.tvCarbValue::setText)
-        renderMacro(binding, protein, targetRepo.proteinTargetG,
+        renderMacro(binding, protein, target.proteinG,
             binding.pbProtein::setProgress, binding.tvProteinValue::setText)
-        renderMacro(binding, fat, targetRepo.fatTargetG,
+        renderMacro(binding, fat, target.fatG,
             binding.pbFat::setProgress, binding.tvFatValue::setText)
     }
 
