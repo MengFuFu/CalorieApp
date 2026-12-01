@@ -2,8 +2,12 @@ package com.mh.calorie.core.data.di
 
 import com.mh.calorie.core.data.food.CustomFoodRepositoryImpl
 import com.mh.calorie.core.data.food.FoodLogRepositoryImpl
+import com.mh.calorie.core.data.profile.InMemoryUserProfileRepository
+import com.mh.calorie.core.data.weight.WeightRecordRepositoryImpl
 import com.mh.calorie.core.domain.repository.CustomFoodRepository
 import com.mh.calorie.core.domain.repository.FoodLogRepository
+import com.mh.calorie.core.domain.repository.UserProfileRepository
+import com.mh.calorie.core.domain.repository.WeightRecordRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -26,4 +30,12 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindCustomFoodRepository(impl: CustomFoodRepositoryImpl): CustomFoodRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindWeightRecordRepository(impl: WeightRecordRepositoryImpl): WeightRecordRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindUserProfileRepository(impl: InMemoryUserProfileRepository): UserProfileRepository
 }

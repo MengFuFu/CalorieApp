@@ -1,11 +1,16 @@
 package com.mh.calorie.ui.weight.history
 
 import androidx.lifecycle.ViewModel
-import com.mh.calorie.data.temp.TempWeightRepository
+import androidx.lifecycle.viewModelScope
+import com.mh.calorie.core.domain.repository.UserProfileRepository
+import com.mh.calorie.core.domain.repository.WeightRecordRepository
+import com.mh.calorie.core.model.UserProfile
+import com.mh.calorie.core.model.WeightRecord
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -13,7 +18,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class WeightHistoryViewModel @Inject constructor(
-    private val repo: TempWeightRepository
+    private val repo: WeightRecordRepository,
+    private val profileRepo: UserProfileRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WeightHistoryUiState())
@@ -22,8 +28,23 @@ class WeightHistoryViewModel @Inject constructor(
     /** 当前看的月份，默认本月 */
     private var month: YearMonth = YearMonth.now()
 
+    /** 两个数据源各留一份快照，翻月时不用重新订阅 */
+    private var records: List<WeightRecord> = emptyList()
+    private var profile: UserProfile = UserProfile()
+
     init {
-        refresh()
+        viewModelScope.launch {
+            repo.observeAll().collect { list ->
+                records = list
+                refresh()
+            }
+        }
+        viewModelScope.launch {
+            profileRepo.observe().collect { snapshot ->
+                profile = snapshot
+                refresh()
+            }
+        }
     }
 
     fun previousMonth() {
@@ -37,19 +58,21 @@ class WeightHistoryViewModel @Inject constructor(
         refresh()
     }
 
+    /** 无参：数据从 records / profile 两个快照里取 */
     private fun refresh() {
-        val groups = repo.all()
+        val groups = records
             .filter { YearMonth.from(it.date) == month }
             .groupBy { it.date }
             .toSortedMap(reverseOrder())
-            .map { (date, list) ->
+            .map { (date, sameDay) ->
                 WeightDayGroup(
                     dateText = date.format(DAY_FORMAT),
-                    rows = list.sortedByDescending { it.recordedAt }.map {
+                    rows = sameDay.sortedByDescending { it.recordedAt }.map {
                         WeightHistoryRow(
                             time = it.recordedAt.format(TIME_FORMAT),
                             weightKg = it.weightKg,
-                            bodyFatPercent = repo.bodyFatPercent
+                            // 体脂率现在属于用户档案，不随单条记录走
+                            bodyFatPercent = profile.bodyFatPercent
                         )
                     }
                 )

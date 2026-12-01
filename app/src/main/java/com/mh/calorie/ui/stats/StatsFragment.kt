@@ -21,11 +21,14 @@ import com.google.android.material.datepicker.MaterialDatePicker
 import com.mh.calorie.R
 import com.mh.calorie.core.model.MealType
 import com.mh.calorie.core.domain.repository.FoodLogRepository
+import com.mh.calorie.core.domain.repository.UserProfileRepository
 import com.mh.calorie.core.model.FoodLog
 import com.mh.calorie.core.model.ofDate
 import com.mh.calorie.core.model.ofMeal
 import com.mh.calorie.data.temp.TempSportRecordRepository
-import com.mh.calorie.data.temp.TempWeightRepository
+import com.mh.calorie.core.domain.repository.WeightRecordRepository
+import com.mh.calorie.core.model.UserProfile
+import com.mh.calorie.core.model.WeightRecord
 import com.mh.calorie.databinding.FragmentStatsBinding
 import com.mh.calorie.databinding.ItemStatsFoodRowBinding
 import com.mh.calorie.databinding.ItemStatsSportRowBinding
@@ -48,8 +51,15 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
     @Inject
     lateinit var foodRepo: FoodLogRepository
     private var allLogs: List<FoodLog> = emptyList()
+
     @Inject
-    lateinit var weightRepo: TempWeightRepository
+    lateinit var weightRepo: WeightRecordRepository
+    private var weightRecords: List<WeightRecord> = emptyList()
+
+    @Inject
+    lateinit var profileRepo: UserProfileRepository
+    private var profile: UserProfile = UserProfile()
+
     @Inject
     lateinit var sportRepo: TempSportRecordRepository
 
@@ -103,6 +113,24 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
                     allLogs = snapshot
                     renderFood()
                     renderLife()
+                }
+            }
+        }
+        // 体重记录一变（体重页保存后）立刻重算体重卡
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                weightRepo.observeAll().collect { snapshot ->
+                    weightRecords = snapshot
+                    renderWeight()
+                }
+            }
+        }
+        // 初始体重 / 目标体重变了（体重页设目标），进度条也要跟着变
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                profileRepo.observe().collect { snapshot ->
+                    profile = snapshot
+                    renderWeight()
                 }
             }
         }
@@ -193,9 +221,9 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
 
     /** 体重卡：当前 = 最新一条记录，进度 = (当前-初始)/(目标-初始) */
     private fun renderWeight() {
-        val start = weightRepo.startWeightKg
-        val target = weightRepo.targetWeightKg
-        val current = weightRepo.all().maxByOrNull { it.recordedAt }?.weightKg ?: start
+        val start = profile.startWeightKg
+        val target = profile.targetWeightKg
+        val current = weightRecords.maxByOrNull { it.recordedAt }?.weightKg ?: start
         val changed = current - start
 
         binding.tvGoalPercent.text = "${progressPercent(current, start, target)}%"
@@ -338,8 +366,7 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
 
     override fun onResume() {
         super.onResume()
-        // 从体重页 / 运动页切回统计页时重读一次
-        // （TempWeightRepository 是普通 List，没有 Flow，只能这样拉）
+        // 数据源已是 Flow，切回本页由 collect 自动重绘；这里只补一次兜底
         renderWeight()
         renderSport()
         renderLife()

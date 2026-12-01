@@ -5,6 +5,8 @@ import com.mh.calorie.core.model.FoodLog
 import com.mh.calorie.core.model.MealType
 import com.mh.calorie.core.model.ofDate
 import com.mh.calorie.core.model.ofMeal
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,8 +17,6 @@ import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * 内存实现的 FoodLogRepository（M4 接 Room 时只换这个类，UI 一行不改）。
