@@ -46,7 +46,7 @@ include(":core:data")
 include(":feature:record")
 include(":feature:food")
 include(":feature:sport")
-//include(":feature:water")
+include(":feature:water")
 //include(":feature:stats")
 //include(":feature:profile")
 //include(":feature:auth"

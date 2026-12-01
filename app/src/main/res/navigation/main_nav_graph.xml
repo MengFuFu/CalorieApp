@@ -16,9 +16,6 @@
         <!-- 首页「体重」卡 / 「记体重」按钮都走这一条 -->
 
 
-        <action
-            android:id="@+id/action_homeFragment_to_waterFragment"
-            app:destination="@id/waterFragment" />
 
         <action
             android:id="@+id/action_homeFragment_to_loginFragment"
@@ -104,8 +101,10 @@
 
     <fragment
         android:id="@+id/waterFragment"
-        android:name="com.mh.calorie.ui.water.WaterFragment"
-        android:label="@string/water_title" />
+        android:name="com.mh.calorie.feature.water.WaterFragment"
+        android:label="@string/water_title">
+        <deepLink app:uri="momo://water/home" />
+    </fragment>
 
     <fragment
         android:id="@+id/foodLibraryFragment"

@@ -1,6 +1,4 @@
-package com.mh.calorie.ui.water
-
-import com.mh.calorie.core.designsystem.R as DsR
+package com.mh.calorie.feature.water
 
 import android.os.Bundle
 import android.view.Gravity
@@ -11,11 +9,17 @@ import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
-import com.mh.calorie.R
-import com.mh.calorie.data.temp.TempWaterRepository
-import com.mh.calorie.databinding.SheetWaterCalendarBinding
+import com.mh.calorie.core.designsystem.R as DsR
+import com.mh.calorie.core.domain.repository.WaterRepository
+import com.mh.calorie.core.model.WaterRecord
+import com.mh.calorie.core.model.ratioOn
+import com.mh.calorie.feature.water.databinding.SheetWaterCalendarBinding
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -24,7 +28,7 @@ import javax.inject.Inject
 
 /**
  * 喝水日历：按月展示，每天一个水杯，水位 = 当天净水量 ÷ 目标。
- * 点某天回传日期，首页切到那天。
+ * 点某天回传日期，喝水页切到那天。
  */
 @AndroidEntryPoint
 class WaterCalendarSheet : DialogFragment() {
@@ -33,9 +37,13 @@ class WaterCalendarSheet : DialogFragment() {
     private val binding get() = _binding!!
 
     @Inject
-    lateinit var repo: TempWaterRepository
+    lateinit var repo: WaterRepository
 
     private var month: YearMonth = YearMonth.now()
+
+    private var allRecords: List<WaterRecord> = emptyList()
+
+    private var goalMl: Int = 0
 
     private val adapter = WaterCalendarAdapter { cell ->
         val iso = cell.dateIso ?: return@WaterCalendarAdapter
@@ -75,7 +83,23 @@ class WaterCalendarSheet : DialogFragment() {
             dismiss()
         }
 
-        render()
+        // 记录或目标变化时重算每个杯子的水位
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    repo.observeAll().collect {
+                        allRecords = it
+                        render()
+                    }
+                }
+                launch {
+                    repo.observeGoalMl().collect {
+                        goalMl = it
+                        render()
+                    }
+                }
+            }
+        }
     }
 
     override fun onStart() {
@@ -109,7 +133,7 @@ class WaterCalendarSheet : DialogFragment() {
                 val future = date.isAfter(today)
                 WaterDayCell(
                     day = day,
-                    ratio = if (future) 0f else repo.ratioOn(date),
+                    ratio = if (future) 0f else allRecords.ratioOn(date, goalMl),
                     isToday = date == today,
                     dateIso = if (future) null else date.toString(),
                     enabled = !future

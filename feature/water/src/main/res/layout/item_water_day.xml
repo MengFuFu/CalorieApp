@@ -14,7 +14,7 @@
         android:textColor="@color/text_primary"
         android:textSize="15sp" />
 
-    <com.mh.calorie.ui.water.WaterCupView
+    <com.mh.calorie.feature.water.WaterCupView
         android:id="@+id/ivCup"
         android:layout_width="14dp"
         android:layout_height="18dp"

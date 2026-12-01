@@ -1,4 +1,4 @@
-package com.mh.calorie.ui.water
+package com.mh.calorie.feature.water
 
 import com.mh.calorie.core.designsystem.R as DsR
 
@@ -8,8 +8,8 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.mh.calorie.R
-import com.mh.calorie.databinding.ItemWaterDayBinding
+import com.mh.calorie.feature.water.R
+import com.mh.calorie.feature.water.databinding.ItemWaterDayBinding
 
 /** 日历格子：day 为 null 表示这个位置是上/下个月的空白 */
 data class WaterDayCell(

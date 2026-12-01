@@ -1,4 +1,4 @@
-﻿package com.mh.calorie.ui.water
+package com.mh.calorie.feature.water
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -11,10 +11,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
-import com.mh.calorie.R
-import com.mh.calorie.data.temp.TempWaterRepository
-import com.mh.calorie.databinding.FragmentWaterBinding
-import com.mh.calorie.databinding.ItemWaterRecordBinding
+import com.mh.calorie.core.domain.repository.WaterRepository
+import com.mh.calorie.core.model.WaterRecord
+import com.mh.calorie.core.model.netOn
+import com.mh.calorie.core.model.ofDate
+import com.mh.calorie.feature.water.databinding.FragmentWaterBinding
+import com.mh.calorie.feature.water.databinding.ItemWaterRecordBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -24,7 +26,12 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
 
-/** 喝水页：数据全部来自 TempWaterRepository，日历与首页共用同一份 records */
+/**
+ * 喝水页。
+ *
+ * 数据流：WaterRepository（接口）→ observeAll() 的 Flow → allRecords 快照 → render()。
+ * 页面自己不保存任何"事实"，只保存"当前看哪一天"这种界面状态。
+ */
 @AndroidEntryPoint
 class WaterFragment : Fragment(R.layout.fragment_water) {
 
@@ -32,10 +39,16 @@ class WaterFragment : Fragment(R.layout.fragment_water) {
     private val binding get() = _binding!!
 
     @Inject
-    lateinit var repo: TempWaterRepository
+    lateinit var repo: WaterRepository
 
     /** 当前查看的日期，默认今天 */
     private var selectedDate: LocalDate = LocalDate.now()
+
+    /** 全部喝水记录的快照（由 Flow 推送更新） */
+    private var allRecords: List<WaterRecord> = emptyList()
+
+    /** 每日目标，由 Flow 推送更新 */
+    private var goalMl: Int = 0
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentWaterBinding.bind(view)
@@ -55,27 +68,40 @@ class WaterFragment : Fragment(R.layout.fragment_water) {
         ) { _, bundle ->
             val iso = bundle.getString(WaterCalendarSheet.RESULT_DATE) ?: return@setFragmentResultListener
             selectedDate = runCatching { LocalDate.parse(iso) }.getOrElse { LocalDate.now() }
-            render(repo.all())
+            render()
         }
 
         binding.btnDrink.setOnClickListener {
-            repo.add(LocalDateTime.of(selectedDate, LocalTime.now()), DEFAULT_CUP)
+            // 写操作是 suspend：交给 lifecycleScope，界面不做阻塞等待
+            viewLifecycleOwner.lifecycleScope.launch {
+                repo.add(LocalDateTime.of(selectedDate, LocalTime.now()), DEFAULT_CUP)
+            }
         }
 
-        // 仓库一变，页面和日历都跟着变
+        // 数据一变，页面自己重画：两个来源（记录列表、目标值）合成一个界面
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                repo.records.collect { render(it) }
+                launch {
+                    repo.observeAll().collect {
+                        allRecords = it
+                        render()
+                    }
+                }
+                launch {
+                    repo.observeGoalMl().collect {
+                        goalMl = it
+                        render()
+                    }
+                }
             }
         }
     }
 
-    private fun render(all: List<com.mh.calorie.core.model.WaterRecord>) {
-        val dayRecords = all.filter { it.date == selectedDate }.sortedByDescending { it.recordedAt }
+    private fun render() {
+        val dayRecords = allRecords.ofDate(selectedDate)
         val totalMl = dayRecords.sumOf { it.ml }
-        val netMl = dayRecords.sumOf { it.netMl }
-        val goal = repo.goalMl
-        val percent = if (goal > 0) (netMl * 100 / goal).coerceIn(0, 100) else 0
+        val netMl = allRecords.netOn(selectedDate)
+        val percent = if (goalMl > 0) (netMl * 100 / goalMl).coerceIn(0, 100) else 0
 
         binding.tvTitle.text = if (selectedDate == LocalDate.now()) {
             getString(R.string.water_title)
@@ -83,7 +109,7 @@ class WaterFragment : Fragment(R.layout.fragment_water) {
             selectedDate.format(DATE_FORMAT)
         }
         binding.tvPercent.text = getString(R.string.water_percent_value, percent)
-        binding.tvGoal.text = getString(R.string.water_goal_ml, goal)
+        binding.tvGoal.text = getString(R.string.water_goal_ml, goalMl)
         binding.tvTodayMl.text = getString(R.string.water_today_ml, totalMl)
         binding.pbWater.progress = percent
         binding.pbWater.post { moveMarker(percent) }
@@ -91,7 +117,7 @@ class WaterFragment : Fragment(R.layout.fragment_water) {
         renderRecords(dayRecords)
     }
 
-    private fun renderRecords(dayRecords: List<com.mh.calorie.core.model.WaterRecord>) {
+    private fun renderRecords(dayRecords: List<WaterRecord>) {
         binding.containerRecords.removeAllViews()
         val empty = dayRecords.isEmpty()
         binding.tvEmpty.isVisible = empty

@@ -20,4 +20,7 @@ object MomoRoute {
 
     /** 鏂板鑷畾涔夎繍鍔?*/
     const val CUSTOM_SPORT = "momo://sport/custom"
+
+    /** 鍠濇按锛堥椤碉級 */
+    const val WATER_HOME = "momo://water/home"
 }

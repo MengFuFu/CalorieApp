@@ -1,4 +1,4 @@
-package com.mh.calorie.ui.water
+package com.mh.calorie.feature.water
 
 import com.mh.calorie.core.designsystem.R as DsR
 
@@ -9,7 +9,7 @@ import android.graphics.Path
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
-import com.mh.calorie.R
+import com.mh.calorie.feature.water.R
 
 
 /**

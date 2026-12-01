@@ -164,7 +164,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.btnRecordFasting.setOnClickListener { comingSoon("记断食", "M10") }
 
         val toWater: () -> Unit = {
-            findNavController().navigate(R.id.action_homeFragment_to_waterFragment)
+            findNavController().navigate(Uri.parse(MomoRoute.WATER_HOME))
         }
         binding.cardWater.setOnClickListener { toWater() }
         binding.btnRecordWater.setOnClickListener { toWater() }
