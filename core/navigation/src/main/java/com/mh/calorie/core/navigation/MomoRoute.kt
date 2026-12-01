@@ -23,4 +23,10 @@ object MomoRoute {
 
     /** 鍠濇按锛堥椤碉級 */
     const val WATER_HOME = "momo://water/home"
+
+    /** 鐧诲綍椤?*/
+    const val AUTH_LOGIN = "momo://auth/login"
+
+    /** 娉ㄥ唽椤?*/
+    const val AUTH_REGISTER = "momo://auth/register"
 }

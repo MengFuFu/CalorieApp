@@ -1,0 +1,19 @@
+<resources>
+    <string name="action_close">关闭</string>
+    <string name="auth_action_login">立即登录</string>
+    <string name="auth_action_register">注册</string>
+    <string name="auth_err_account_exists">该账号已注册，直接登录吧</string>
+    <string name="auth_err_account_not_found">账号不存在，先去注册</string>
+    <string name="auth_err_confirm">两次输入的密码不一致</string>
+    <string name="auth_err_empty_account">请输入账号</string>
+    <string name="auth_err_empty_password">请输入密码</string>
+    <string name="auth_err_short">账号和密码至少 3 位</string>
+    <string name="auth_err_wrong_password">密码不正确</string>
+    <string name="auth_hint_account">请输入账号</string>
+    <string name="auth_hint_confirm">请确认密码</string>
+    <string name="auth_hint_password">请输入密码</string>
+    <string name="auth_link_login">已有账号？返回登录</string>
+    <string name="auth_link_register">还没有账号？立即注册</string>
+    <string name="auth_login_ok">登录成功</string>
+    <string name="auth_register_ok">注册成功，请登录</string>
+</resources>

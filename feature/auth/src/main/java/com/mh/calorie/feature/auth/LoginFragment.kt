@@ -1,15 +1,17 @@
-package com.mh.calorie.ui.auth
+package com.mh.calorie.feature.auth
 
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import com.mh.calorie.R
+import com.mh.calorie.feature.auth.R
 import com.mh.calorie.core.domain.repository.AuthRepository
+import com.mh.calorie.core.navigation.MomoRoute
 import com.mh.calorie.core.model.AuthError
-import com.mh.calorie.databinding.FragmentLoginBinding
+import com.mh.calorie.feature.auth.databinding.FragmentLoginBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -30,7 +32,7 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
         binding.btnClose.setOnClickListener { findNavController().navigateUp() }
 
         binding.tvGoRegister.setOnClickListener {
-            findNavController().navigate(R.id.action_loginFragment_to_registerFragment)
+            findNavController().navigate(Uri.parse(MomoRoute.AUTH_REGISTER))
         }
 
         binding.btnLogin.setOnClickListener { doLogin() }

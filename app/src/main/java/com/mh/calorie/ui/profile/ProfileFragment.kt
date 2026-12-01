@@ -1,5 +1,6 @@
 package com.mh.calorie.ui.profile
 
+import android.net.Uri
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -14,6 +15,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.mh.calorie.R
 import com.mh.calorie.core.domain.repository.AuthRepository
+import com.mh.calorie.core.navigation.MomoRoute
 import com.mh.calorie.databinding.FragmentProfileBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -50,7 +52,7 @@ class ProfileFragment : Fragment(R.layout.fragment_profile) {
             viewLifecycleOwner.lifecycleScope.launch {
                 authRepo.logout()
                 Toast.makeText(requireContext(), R.string.profile_logged_out, Toast.LENGTH_SHORT).show()
-                findNavController().navigate(R.id.action_profileFragment_to_loginFragment)
+                findNavController().navigate(Uri.parse(MomoRoute.AUTH_LOGIN))
             }
         }
     }

@@ -49,4 +49,4 @@ include(":feature:sport")
 include(":feature:water")
 //include(":feature:stats")
 //include(":feature:profile")
-//include(":feature:auth"
+include(":feature:auth")

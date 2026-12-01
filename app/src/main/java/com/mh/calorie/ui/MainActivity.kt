@@ -1,5 +1,6 @@
 package com.mh.calorie.ui
 
+import android.net.Uri
 import android.os.Bundle
 import android.view.WindowInsets
 import androidx.appcompat.app.AppCompatActivity
@@ -19,6 +20,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import android.widget.Toast
 import androidx.core.view.isVisible
 import com.mh.calorie.core.domain.repository.AuthRepository
+import com.mh.calorie.core.navigation.MomoRoute
 import javax.inject.Inject
 import kotlinx.coroutines.launch
 
@@ -65,7 +67,7 @@ class MainActivity : AppCompatActivity() {
             authRepo.observeCurrentUser().collect { account ->
                 if (authGateEnabled && savedInstanceState == null && !gateShown && account == null) {
                     gateShown = true
-                    navController.navigate(R.id.action_homeFragment_to_loginFragment)
+                    navController.navigate(Uri.parse(MomoRoute.AUTH_LOGIN))
                 }
             }
         }
