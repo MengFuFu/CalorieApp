@@ -1,4 +1,4 @@
-package com.mh.calorie.ui.home
+package com.mh.calorie.feature.home
 
 import android.net.Uri
 import com.mh.calorie.core.navigation.MomoRoute
@@ -8,10 +8,10 @@ import android.widget.Toast
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import com.mh.calorie.R
+import com.mh.calorie.feature.home.R
 import com.mh.calorie.core.domain.repository.SportRecordRepository
 import com.mh.calorie.core.domain.repository.TargetRepository
-import com.mh.calorie.databinding.FragmentHomeBinding
+import com.mh.calorie.feature.home.databinding.FragmentHomeBinding
 import dagger.hilt.android.AndroidEntryPoint
 import java.time.LocalDate
 import java.util.Locale

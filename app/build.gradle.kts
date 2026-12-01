@@ -93,4 +93,7 @@ dependencies {
     implementation(project(":feature:water"))
     implementation(project(":feature:auth"))
     implementation(project(":feature:stats"))
+    implementation(project(":feature:profile"))
+    implementation(project(":feature:plan"))
+    implementation(project(":feature:home"))
 }

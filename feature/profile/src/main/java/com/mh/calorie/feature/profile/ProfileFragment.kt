@@ -1,4 +1,4 @@
-package com.mh.calorie.ui.profile
+package com.mh.calorie.feature.profile
 
 import android.net.Uri
 import android.content.ClipData
@@ -13,10 +13,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
-import com.mh.calorie.R
+import com.mh.calorie.feature.profile.R
 import com.mh.calorie.core.domain.repository.AuthRepository
 import com.mh.calorie.core.navigation.MomoRoute
-import com.mh.calorie.databinding.FragmentProfileBinding
+import com.mh.calorie.feature.profile.databinding.FragmentProfileBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject

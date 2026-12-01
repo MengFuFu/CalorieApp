@@ -1,0 +1,4 @@
+<resources>
+    <string name="page_title_plan">计划</string>
+    <string name="placeholder_hint">页面骨架已就绪，具体内容在后续模块填充。</string>
+</resources>
