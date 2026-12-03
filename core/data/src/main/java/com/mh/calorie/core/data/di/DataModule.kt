@@ -2,6 +2,7 @@ package com.mh.calorie.core.data.di
 
 import com.mh.calorie.core.data.auth.InMemoryAuthRepository
 import com.mh.calorie.core.data.body.BodyMeasurementRepositoryImpl
+import com.mh.calorie.core.data.fasting.FastingRepositoryImpl
 import com.mh.calorie.core.data.food.CustomFoodRepositoryImpl
 import com.mh.calorie.core.data.food.FoodLogRepositoryImpl
 import com.mh.calorie.core.data.profile.InMemoryUserProfileRepository
@@ -14,6 +15,7 @@ import com.mh.calorie.core.domain.repository.AuthRepository
 import com.mh.calorie.core.domain.repository.BodyMeasurementRepository
 import com.mh.calorie.core.domain.repository.CustomFoodRepository
 import com.mh.calorie.core.domain.repository.CustomSportRepository
+import com.mh.calorie.core.domain.repository.FastingRepository
 import com.mh.calorie.core.domain.repository.FoodLogRepository
 import com.mh.calorie.core.domain.repository.SportRecordRepository
 import com.mh.calorie.core.domain.repository.TargetRepository
@@ -74,4 +76,8 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindAuthRepository(impl: InMemoryAuthRepository): AuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFastingRepository(impl: FastingRepositoryImpl): FastingRepository
 }
