@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 表盘直径：按设计稿量比例反推（360dp 宽屏上圆约占 65%） -->
+    <dimen name="fasting_ring_size">232dp</dimen>
+    <!-- 表盘上方的角色位，圆会盖住角色下半部分 -->
+    <dimen name="fasting_mascot_size">150dp</dimen>
+    <dimen name="fasting_mascot_overlap">56dp</dimen>
+    <!-- 圆环粗细：轨道 5dp，进度 6dp（略粗一点才看得出「在走」） -->
+    <dimen name="fasting_ring_track_width">5dp</dimen>
+    <dimen name="fasting_ring_progress_width">6dp</dimen>
+    <!-- 进度端点的小圆点 -->
+    <dimen name="fasting_ring_dot_size">7dp</dimen>
+
+    <dimen name="fasting_action_height">48dp</dimen>
+    <dimen name="fasting_plan_item_radius">16dp</dimen>
+    <dimen name="fasting_stat_cell_height">64dp</dimen>
+
+</resources>

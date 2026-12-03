@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 顶栏 -->
+    <string name="fasting_title">记录断食</string>
+    <string name="fasting_help">断食说明</string>
+    <string name="action_back">返回</string>
+    <string name="action_close">关闭</string>
+    <string name="action_confirm">确定</string>
+
+    <!-- 表盘状态 -->
+    <string name="fasting_state_none">暂无计划</string>
+    <string name="fasting_state_waiting">未到断食时间</string>
+    <string name="fasting_state_running">断食中</string>
+    <string name="fasting_state_done">断食完成</string>
+    <string name="fasting_countdown_zero">00:00:00</string>
+
+    <!-- 开始 / 结束 -->
+    <string name="fasting_start_label">开始时间</string>
+    <string name="fasting_end_label">结束时间</string>
+    <string name="fasting_time_empty">00:00</string>
+    <string name="fasting_edit_start">修改开始时间</string>
+    <string name="fasting_time_today">今天 %1$s</string>
+    <string name="fasting_time_tomorrow">明天 %1$s</string>
+    <string name="fasting_time_date">%1$d月%2$d日 %3$s</string>
+
+    <!-- 主按钮三种文案 -->
+    <string name="fasting_action_choose_plan">选择断食计划</string>
+    <string name="fasting_action_end_early">提前结束断食</string>
+    <string name="fasting_action_start_early">提前开始断食</string>
+
+    <!-- 统计卡 -->
+    <string name="fasting_stats_title">断食统计</string>
+    <string name="fasting_stats_success">断食成功次数</string>
+    <string name="fasting_stats_days">断食天数</string>
+    <string name="fasting_stats_total">断食总时长</string>
+    <string name="fasting_stats_longest">断食最长记录</string>
+    <string name="fasting_stats_empty">--</string>
+    <string name="fasting_stats_count">%1$d</string>
+    <string name="fasting_duration_hm">%1$d小时%2$d分</string>
+    <string name="fasting_duration_hm_zero">0分</string>
+    <string name="fasting_prev_week">上一周</string>
+    <string name="fasting_next_week">下一周</string>
+    <string name="fasting_range">%1$s-%2$s</string>
+    <string name="fasting_month_day">%1$d月%2$d日</string>
+
+    <!-- 计划选择弹窗 -->
+    <string name="fasting_plan_title">断食计划</string>
+    <string name="fasting_plan_desc_12_12">12 小时断食,12 小时进食。初学者友好</string>
+    <string name="fasting_plan_desc_13_11">13 小时断食,11 小时进食。初学者友好</string>
+    <string name="fasting_plan_desc_14_10">14 小时断食,10 小时进食。初学者友好</string>
+    <string name="fasting_plan_desc_15_9">15 小时断食,9 小时进食。初学者进阶</string>
+    <string name="fasting_plan_desc_16_8">16 小时断食,8 小时进食。中等难度,成果值得</string>
+    <string name="fasting_plan_desc_17_7">17 小时断食,7 小时进食。中等难度,成果值得</string>
+    <string name="fasting_plan_desc_18_6">18 小时断食,6 小时进食。中等难度,成果显著</string>
+    <string name="fasting_plan_desc_19_5">19 小时断食,5 小时进食。较困难,谨慎考虑</string>
+
+    <!-- 开始时间滚轮 -->
+    <string name="fasting_time_sheet_title">选择断食开始时间</string>
+    <string name="fasting_day_today">今天</string>
+    <string name="fasting_day_tomorrow">明天</string>
+    <string name="fasting_day_after_tomorrow">后天</string>
+    <string name="fasting_day_format">M月d日</string>
+    <string name="fasting_hour_format">%1$d时</string>
+    <string name="fasting_minute_format">%1$d分</string>
+
+    <string name="fasting_duration_min">%1$d分</string>
+    <string name="fasting_help_toast">断食期间只能喝水、黑咖啡等 0 热量饮品</string>
+</resources>

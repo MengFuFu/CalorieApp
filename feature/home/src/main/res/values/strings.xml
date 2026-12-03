@@ -28,4 +28,7 @@
     <string name="home_weight">体重</string>
     <string name="toast_coming_soon">%1$s 将在 %2$s 接入</string>
     <string name="unit_kcal">kcal</string>
+    <string name="home_action_fasting_running">断食中</string>
+    <string name="home_fasting_countdown">距结束 %1$s</string>
+    <string name="home_fasting_finished">本轮已完成</string>
 </resources>

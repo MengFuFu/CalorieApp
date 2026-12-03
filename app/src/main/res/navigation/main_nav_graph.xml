@@ -29,6 +29,13 @@
     </fragment>
 
     <fragment
+        android:id="@+id/fastingFragment"
+        android:name="com.mh.calorie.feature.fasting.FastingFragment"
+        android:label="@string/home_fasting">
+        <deepLink app:uri="momo://record/fasting" />
+    </fragment>
+
+    <fragment
         android:id="@+id/weightHistoryFragment"
         android:name="com.mh.calorie.feature.record.history.WeightHistoryFragment"
         android:label="@string/weight_history_title">

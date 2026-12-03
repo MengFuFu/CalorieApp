@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 用 layer-list 让黄条只占 TextView 底部 1/3，看起来像马克笔划过去，
+     而不是整块黄底（整块黄底会把字吃掉） -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:top="20dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/fasting_highlight" />
+            <corners android:radius="3dp" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 断食页是「一套页面两种主题」：没在断食=绿，断食中=珊瑚红。
+         这两组颜色只服务这一个页面，所以放在 feature 模块内，不污染 designsystem。 -->
+
+    <!-- 绿色态 -->
+    <color name="fasting_green">#2FCB62</color>
+    <color name="fasting_green_deep">#23B254</color>
+    <color name="fasting_page_top_green">#E9F8E0</color>
+
+    <!-- 珊瑚红态（断食中）：设计稿采样按钮 #E8807A、文字 #E4675C -->
+    <color name="fasting_coral">#E8807A</color>
+    <color name="fasting_coral_deep">#DC6C65</color>
+    <color name="fasting_coral_text">#E4675C</color>
+    <color name="fasting_page_top_coral">#FDEDE9</color>
+    <color name="fasting_ring_track_coral">#FBE7E3</color>
+
+    <!-- 表盘轨道（绿态）：比页面底色再淡一档 -->
+    <color name="fasting_ring_track_green">#E3F5DA</color>
+
+    <!-- 统计格子底色 / 计划卡描边 -->
+    <color name="fasting_cell_bg">#F5F5F5</color>
+    <color name="fasting_plan_stroke">#EFEFEF</color>
+    <!-- 「断食统计」标题的马克笔黄 -->
+    <color name="fasting_highlight">#FFE28A</color>
+
+    <!-- 计划列表里的星星：实心金黄 / 未点亮浅灰 -->
+    <color name="fasting_star_on">#FFC83D</color>
+    <color name="fasting_star_off">#E6E6E6</color>
+</resources>

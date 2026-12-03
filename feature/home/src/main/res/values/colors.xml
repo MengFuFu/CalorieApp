@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 断食进行中的珊瑚红，与 feature:fasting 的 fasting_coral 同值；
+     feature 之间不能互相引资源，所以各模块各存一份 -->
+    <color name="home_coral">#E8807A</color>
+
+</resources>

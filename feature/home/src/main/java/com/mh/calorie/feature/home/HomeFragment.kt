@@ -1,10 +1,12 @@
 package com.mh.calorie.feature.home
 
+import android.content.res.ColorStateList
 import android.net.Uri
 import com.mh.calorie.core.navigation.MomoRoute
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
@@ -20,12 +22,19 @@ import kotlin.math.roundToInt
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.mh.calorie.core.domain.repository.FastingRepository
 import com.mh.calorie.core.domain.repository.FoodLogRepository
+import com.mh.calorie.core.model.FastingSession
 import com.mh.calorie.core.model.FoodLog
 import com.mh.calorie.core.model.SportRecord
 import com.mh.calorie.core.model.NutritionTarget
+import com.mh.calorie.core.model.activeSession
 import com.mh.calorie.core.model.ofDate
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.LocalDateTime
 
 @AndroidEntryPoint
 class HomeFragment : Fragment(R.layout.fragment_home) {
@@ -38,6 +47,16 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private var allSports: List<SportRecord> = emptyList()
     @Inject
     lateinit var targetRepo: TargetRepository
+    @Inject
+    lateinit var fastingRepo: FastingRepository
+
+    private var fastingSessions: List<FastingSession> = emptyList()
+
+    /** 只在「断食中」运行的每秒钟表；不跑的时候要 cancel，否则永不停止地重绘整页 */
+    private var fastingTicker: Job? = null
+
+    /** 按钮样式的原始 tint，切回空闲态时要还原，不能硬编码绿色 */
+    private var fastingButtonDefaultTint: ColorStateList? = null
 
     private var target: NutritionTarget = NutritionTarget.DEFAULT
 
@@ -79,6 +98,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 }
             }
         }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                fastingRepo.observeAll().collect { snapshot ->
+                    fastingSessions = snapshot
+                    renderFastingCard()
+                }
+            }
+        }
     }
 
     /** 从食物库/运动库返回时会重新可见，这里刷一次，保证数字是最新的 */
@@ -89,6 +117,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        stopTicker()
         _binding = null
     }
 
@@ -144,6 +173,73 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         setProgress(percent.coerceIn(0, 100))
     }
 
+    /**
+     * 首页断食卡三态：
+     *   IDLE    —— 没有未结束会话          → 「规划你的断食窗口」/「记断食」/原样绿色
+     *   RUNNING —— 现在落在 [start, plannedEnd) → 倒计时 / 「断食中」/ 红色药丸
+     *   FINISHED—— 已过计划结束但会话还没关闭 → 「本轮已完成」/「断食中」灰色不可点
+     *
+     * 只有 RUNNING 才需要每秒刷新，所以秒表在这里启停，而不是在 onViewCreated 里常驻。
+     */
+    private fun renderFastingCard() {
+        if (_binding == null) return
+
+        val session = fastingSessions.activeSession()
+        val now = LocalDateTime.now()
+        val running = session != null &&
+                !now.isBefore(session.startedAt) && now.isBefore(session.plannedEndAt)
+        val finished = session != null && !now.isBefore(session.plannedEndAt)
+
+        if (running || finished) {
+            // 断食态：按钮 + 描述文字一起让位，换成吃掉整行的珊瑚胶囊
+            binding.btnRecordFasting.visibility = View.GONE
+            binding.tvFastingHint.visibility = View.GONE
+            binding.layoutFastingPill.visibility = View.VISIBLE
+
+            binding.tvFastingPillTime.text = if (running) {
+                formatSpan(Duration.between(now, session!!.plannedEndAt))
+            } else {
+                getString(R.string.home_fasting_finished)
+            }
+            if (running) ensureTicker() else stopTicker()
+        } else {
+            binding.btnRecordFasting.visibility = View.VISIBLE
+            binding.tvFastingHint.visibility = View.VISIBLE
+            binding.layoutFastingPill.visibility = View.GONE
+            binding.tvFastingPillTitle.visibility = View.VISIBLE   // 完成态复用过，这里复位
+            stopTicker()
+        }
+    }
+
+    private fun ensureTicker() {
+        if(fastingTicker?.isActive == true) return
+        fastingTicker = viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    delay(1_000L)
+                    renderFastingCard()  // 只重算这张卡，不动整页数字
+                }
+            }
+        }
+    }
+
+    /** 距结束 11:59:58 这种；不足 1 小时也保持 HH:mm:ss 三段，避免宽度跳动 */
+    private fun formatSpan(duration: Duration): String {
+        val total = duration.seconds.coerceAtLeast(0L)
+        return String.format(
+            Locale.US,
+            "%02d:%02d:%02d",
+            total / 3600,
+            (total % 3600) / 60,
+            total % 60
+        )
+    }
+
+    private fun stopTicker() {
+        fastingTicker?.cancel()
+        fastingTicker = null
+    }
+
     /** 160.8、261.76 这种：整数不带小数点，小数最多两位且去掉尾随 0 */
     private fun gram(v: Float): String =
         if (v % 1f == 0f) v.toInt().toString()
@@ -171,8 +267,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             findNavController().navigate(Uri.parse(MomoRoute.SPORT_LIBRARY))
         }
 
-        binding.cardFasting.setOnClickListener { comingSoon("断食计划", "M9") }
-        binding.btnRecordFasting.setOnClickListener { comingSoon("记断食", "M10") }
+        // 断食卡和「记断食」都进同一页：没计划就选计划，有计划就继续/结束
+        val toFasting: () -> Unit = {
+            findNavController().navigate(Uri.parse(MomoRoute.FASTING_HOME))
+        }
+        binding.cardFasting.setOnClickListener { toFasting() }
+        binding.btnRecordFasting.setOnClickListener { toFasting() }
+        binding.layoutFastingPill.setOnClickListener { toFasting() }
 
         val toWater: () -> Unit = {
             findNavController().navigate(Uri.parse(MomoRoute.WATER_HOME))
