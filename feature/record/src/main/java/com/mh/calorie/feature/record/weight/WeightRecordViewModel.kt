@@ -1,4 +1,4 @@
-package com.mh.calorie.feature.record.record
+package com.mh.calorie.feature.record.weight
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

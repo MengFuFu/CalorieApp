@@ -1,38 +1,60 @@
 package com.mh.calorie.core.navigation
 
 /**
- * 全 App 的路由名。跨 feature 跳转只认这里的字符串，
- * 不在 feature 之间引用彼此的 Fragment 类或 R.id —— 这是「物理隔离」真正生效的地方。
+ * 全 App 的路由名。
+ *
+ * 规则：跨 feature 跳转只认这里的字符串，不在 feature 之间引用彼此的 Fragment 类或 R.id。
+ * 否则 :feature:a 会隐式依赖 :feature:b 的资源，模块边界就废了。
+ *
+ * 用法：findNavController().navigate(Uri.parse(MomoRoute.WATER_HOME))
  */
 object MomoRoute {
+
+    // ---------------- 食物 ----------------
+    /** 食物库 */
     const val FOOD_LIBRARY = "momo://food/library"
+
+    /** 自定义食物 */
     const val CUSTOM_FOOD = "momo://food/custom"
 
+    // ---------------- 记录 ----------------
+    /** 体重记录页 */
     const val WEIGHT_RECORD = "momo://record/weight"
+
+    /** 历史体重 */
     const val WEIGHT_HISTORY = "momo://record/weight-history"
+
+    /** 历史围度 */
     const val BODY_HISTORY = "momo://record/body-history"
 
-    /** 杩愬姩璁板綍锛堝綋鏈堟眹鎬伙級 */
+    /** 记录断食（断食计划 / 倒计时 / 统计都在这一页） */
+    const val FASTING_HOME = "momo://record/fasting"
+
+    // ---------------- 运动 ----------------
+    /** 运动记录（当月汇总） */
     const val SPORT_RECORD = "momo://sport/record"
 
-    /** 杩愬姩搴擄紙璁颁竴娆¤繍鍔級 */
+    /** 运动库（记一次运动） */
     const val SPORT_LIBRARY = "momo://sport/library"
 
-    /** 鏂板鑷畾涔夎繍鍔?*/
+    /** 新增自定义运动 */
     const val CUSTOM_SPORT = "momo://sport/custom"
 
-    /** 鍠濇按锛堥椤碉級 */
+    // ---------------- 喝水 ----------------
+    /** 喝水首页 */
     const val WATER_HOME = "momo://water/home"
 
-    /** 鐧诲綍椤?*/
+    // ---------------- 账号 ----------------
+    /** 登录页 */
     const val AUTH_LOGIN = "momo://auth/login"
 
-    /** 娉ㄥ唽椤?*/
+    /** 注册页 */
     const val AUTH_REGISTER = "momo://auth/register"
 
-    /** 缁熻椤?*/
+    // ---------------- 统计 ----------------
+    /** 统计页 */
     const val STATS_HOME = "momo://stats/home"
 
-    /** 鐢熸椿缇庨璇︽儏椤碉紱鍚庢帴 /鏃ユ湡/绱㈠紩锛屼緥濡?momo://stats/life-food/2026-12-01/0 */
+    /** 生活美食详情；后接 /日期/索引，例如 momo://stats/life-food/2026-12-01/0 */
     const val LIFE_FOOD_DETAIL = "momo://stats/life-food"
 }

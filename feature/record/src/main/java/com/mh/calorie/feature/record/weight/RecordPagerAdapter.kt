@@ -1,4 +1,4 @@
-package com.mh.calorie.feature.record.record
+package com.mh.calorie.feature.record.weight
 
 import android.view.View
 import android.view.ViewGroup

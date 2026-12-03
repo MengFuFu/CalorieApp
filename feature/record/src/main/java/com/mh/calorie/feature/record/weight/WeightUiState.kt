@@ -1,4 +1,4 @@
-package com.mh.calorie.feature.record.record
+package com.mh.calorie.feature.record.weight
 
 import com.mh.calorie.core.domain.bmi.BmiCategory
 import java.time.LocalDate

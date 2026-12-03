@@ -17,7 +17,7 @@ import androidx.fragment.app.activityViewModels
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.mh.calorie.feature.record.R
 import com.mh.calorie.feature.record.databinding.SheetWeightInputBinding
-import com.mh.calorie.feature.record.record.WeightRecordViewModel
+import com.mh.calorie.feature.record.weight.WeightRecordViewModel
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale

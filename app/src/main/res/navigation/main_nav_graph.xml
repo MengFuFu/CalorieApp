@@ -21,7 +21,7 @@
 
     <fragment
         android:id="@+id/weightRecordFragment"
-        android:name="com.mh.calorie.feature.record.record.WeightRecordFragment"
+        android:name="com.mh.calorie.feature.record.weight.WeightRecordFragment"
         android:label="@string/weight_record_title">
 
         <!-- 历史体重「查看更多」 -->
