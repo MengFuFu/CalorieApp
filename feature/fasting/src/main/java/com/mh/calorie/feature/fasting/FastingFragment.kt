@@ -18,6 +18,7 @@ import com.mh.calorie.core.domain.repository.FastingRepository
 import com.mh.calorie.core.model.FastingPlan
 import com.mh.calorie.core.model.FastingSession
 import com.mh.calorie.core.model.summaryIn
+import com.mh.calorie.core.ui.dialog.InfoDialogFragment
 import com.mh.calorie.feature.fasting.databinding.FragmentFastingBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
@@ -55,6 +56,9 @@ class FastingFragment : Fragment(R.layout.fragment_fasting) {
     /** 统计窗口右端（含当天）。设计稿是「最近 7 天」，不是自然周 */
     private var windowEnd: LocalDate = LocalDate.now()
 
+    /** 到点自动结束的一次性开关：end() 会再触发一次 collect，没有它会反复进入 */
+    private var autoEnding = false
+
     private lateinit var historyAdapter: FastingRecordAdapter
 
     private enum class ScreenState { NONE, WAITING, RUNNING, DONE }
@@ -68,8 +72,12 @@ class FastingFragment : Fragment(R.layout.fragment_fasting) {
 
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
         binding.btnHelp.setOnClickListener {
-            // 说明弹窗以后接 core:ui 的 InfoDialogFragment，先给一句提示
-            Toast.makeText(requireContext(), R.string.fasting_help_toast, Toast.LENGTH_SHORT).show()
+            binding.btnHelp.setOnClickListener {
+                InfoDialogFragment.newInstance(
+                    getString(R.string.fasting_help_title),
+                    getString(R.string.fasting_help_body)
+                ).show(parentFragmentManager, InfoDialogFragment.TAG)
+            }
         }
 
         binding.btnAction.setOnClickListener { onActionClick() }
@@ -114,6 +122,7 @@ class FastingFragment : Fragment(R.layout.fragment_fasting) {
                 repo.observeAll().collect { snapshot ->
                     sessions = snapshot
                     render()
+                    autoEndIfDue()
                 }
             }
         }
@@ -149,6 +158,22 @@ class FastingFragment : Fragment(R.layout.fragment_fasting) {
             now.isBefore(current.startedAt) -> ScreenState.WAITING
             now.isBefore(current.plannedEndAt) -> ScreenState.RUNNING
             else -> ScreenState.DONE
+        }
+    }
+
+    /**
+     * 计划到点后补一次结束。
+     * 用 plannedEndAt 而不是 now：用户可能是隔夜才打开 App，
+     * 按 now 记就会得到一条“12 小时 40 分”的假记录；按计划边界记才如实。
+     */
+    private fun autoEndIfDue() {
+        if(autoEnding) return
+        val current = currentSession() ?: return
+        if(resolveState(current) != ScreenState.DONE) return
+        autoEnding = true
+        viewLifecycleOwner.lifecycleScope.launch {
+            repo.end(current.plannedEndAt)
+            autoEnding = false
         }
     }
 
@@ -211,6 +236,7 @@ class FastingFragment : Fragment(R.layout.fragment_fasting) {
                 val elapsed = Duration.between(current.startedAt, now).seconds
                 if (total <= 0L) 0f else (elapsed.toFloat() / total.toFloat()).coerceIn(0f, 1f)
             }
+
             ScreenState.DONE -> 1f
             else -> 0f
         }
@@ -278,14 +304,14 @@ class FastingFragment : Fragment(R.layout.fragment_fasting) {
         inWindow.forEach { session ->
             val day = session.startedAt.toLocalDate()
             rows += FastingRecordAdapter.Row(
-                headerDate = if(day == lastHeader) null else day,
+                headerDate = if (day == lastHeader) null else day,
                 session = session
             )
             lastHeader = day
         }
 
         historyAdapter.submit(rows)
-        binding.tvHistoryEmpty.visibility = if(rows.isEmpty()) View.VISIBLE else View.GONE
+        binding.tvHistoryEmpty.visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
         binding.tvHistoryFooter.visibility = if (rows.isEmpty()) View.GONE else View.VISIBLE
     }
 
@@ -328,8 +354,6 @@ class FastingFragment : Fragment(R.layout.fragment_fasting) {
             else ContextCompat.getColor(context, DsR.color.text_secondary)
         )
         binding.btnAction.backgroundTintList = ColorStateList.valueOf(accent)
-        // 角色暂时是单色矢量占位，跟着主题一起变色；换成插画后删掉这一行
-        binding.ivMascot.imageTintList = ColorStateList.valueOf(accent)
     }
 
     // ---------------------------------------------------------------- 交互

@@ -78,4 +78,7 @@
     <string name="fasting_record_deleted">已删除</string>
 
     <string name="fasting_record_plan_summary">方案 %1$s，删除后不可恢复，确定删除？</string>
+
+    <string name="fasting_help_title">断食期间能吃什么？</string>
+    <string name="fasting_help_body">断食期间只喝不摄入热量的饮品：水、黑咖啡、无糖茶、无糖气泡水。\n\n含糖饮料、牛奶、果汁、加奶咖啡都会打破断食。\n\n实在难受就点「提前结束断食」，这一轮会照常记进统计。</string>
 </resources>

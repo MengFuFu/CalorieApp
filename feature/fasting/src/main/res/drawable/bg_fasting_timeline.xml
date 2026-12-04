@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 左侧 4dp 起、宽 2dp 的竖线，从 12dp 处开始（让开上面的空心圆点） -->
+    <!--
+      左 4dp 起、宽 2dp 的竖线：
+      top=12dp 让开上面的空心圆点，bottom=12dp 与 item 的 paddingBottom 抵消，
+      这样线正好收在米白面板的底边，不会拖到下一个日期头或页脚里。
+    -->
     <item
         android:width="2dp"
         android:left="4dp"
-        android:top="12dp">
+        android:top="12dp"
+        android:bottom="12dp">
         <shape android:shape="rectangle">
             <solid android:color="@color/fasting_rail" />
         </shape>

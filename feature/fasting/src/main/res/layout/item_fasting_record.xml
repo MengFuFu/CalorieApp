@@ -44,13 +44,13 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp">
 
-        <com.google.android.material.card.MaterialCardView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/fasting_record_card"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            android:background="@drawable/bg_fasting_record_panel"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:paddingEnd="34dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -231,7 +231,7 @@
                         tools:text="12月03日 21:07" />
                 </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
 
         <!-- 删除：22dp 小圆，压在卡片右上角内侧 -->
         <ImageView
