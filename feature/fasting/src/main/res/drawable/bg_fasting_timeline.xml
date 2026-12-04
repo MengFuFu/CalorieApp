@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 左侧 4dp 起、宽 2dp 的竖线，从 12dp 处开始（让开上面的空心圆点） -->
+    <item
+        android:width="2dp"
+        android:left="4dp"
+        android:top="12dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/fasting_rail" />
+        </shape>
+    </item>
+</layer-list>

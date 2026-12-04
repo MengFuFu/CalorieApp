@@ -11,6 +11,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.mh.calorie.core.designsystem.R as DsR
 import com.mh.calorie.core.domain.repository.FastingRepository
 import com.mh.calorie.core.model.FastingPlan
@@ -53,6 +55,8 @@ class FastingFragment : Fragment(R.layout.fragment_fasting) {
     /** 统计窗口右端（含当天）。设计稿是「最近 7 天」，不是自然周 */
     private var windowEnd: LocalDate = LocalDate.now()
 
+    private lateinit var historyAdapter: FastingRecordAdapter
+
     private enum class ScreenState { NONE, WAITING, RUNNING, DONE }
 
     private val clockFormatter: DateTimeFormatter =
@@ -74,6 +78,10 @@ class FastingFragment : Fragment(R.layout.fragment_fasting) {
 
         binding.btnPrevWeek.setOnClickListener { shiftWindow(-7) }
         binding.btnNextWeek.setOnClickListener { shiftWindow(7) }
+
+        historyAdapter = FastingRecordAdapter { session -> confirmDelete(session) }
+        binding.rvHistory.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvHistory.adapter = historyAdapter
 
         // ---------- 计划弹窗回调 ----------
         setFragmentResultListener(FastingPlanSheet.REQUEST_KEY) { _, bundle ->
@@ -187,6 +195,7 @@ class FastingFragment : Fragment(R.layout.fragment_fasting) {
 
         renderClock()
         renderStats()
+        renderHistory()
     }
 
     /** 每秒调用：只改倒计时文本和弧长 */
@@ -246,6 +255,55 @@ class FastingFragment : Fragment(R.layout.fragment_fasting) {
             getString(R.string.fasting_month_day, start.monthValue, start.dayOfMonth),
             getString(R.string.fasting_month_day, windowEnd.monthValue, windowEnd.dayOfMonth)
         )
+    }
+
+    /** 列表与统计卡共用同一个窗口（windowEnd 往前 7 天），翻周箭头两边一起变 */
+    private fun renderHistory() {
+        val at = LocalDateTime.now()
+        val start = windowEnd.minusDays(6)
+
+        // 与会话的「时间区间」比较，跨天断食只要有一天落在窗口内就算
+        val inWindow = sessions
+            .filter { !it.cancelled }
+            .filter { session ->
+                val s = session.startedAt.toLocalDate()
+                val e = session.effectiveEndAt(at).toLocalDate()
+                !e.isBefore(start) && !s.isAfter(windowEnd)
+            }
+            .sortedByDescending { it.startedAt }
+
+        // 分组：同一天只有第一条带日期头
+        val rows = mutableListOf<FastingRecordAdapter.Row>()
+        var lastHeader: LocalDate? = null
+        inWindow.forEach { session ->
+            val day = session.startedAt.toLocalDate()
+            rows += FastingRecordAdapter.Row(
+                headerDate = if(day == lastHeader) null else day,
+                session = session
+            )
+            lastHeader = day
+        }
+
+        historyAdapter.submit(rows)
+        binding.tvHistoryEmpty.visibility = if(rows.isEmpty()) View.VISIBLE else View.GONE
+        binding.tvHistoryFooter.visibility = if (rows.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun confirmDelete(session: FastingSession) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.fasting_record_title)
+            .setMessage(getString(R.string.fasting_record_plan_summary, session.plan.label))
+            .setNegativeButton(R.string.fasting_record_delete) { _, _ ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    repo.remove(session.id)
+                    Toast.makeText(
+                        requireContext(),
+                        R.string.fasting_record_deleted,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+            .show()
     }
 
     /** 换主题：整页背景、圆环、按钮、角色 tint 一起切，少一个就会「半红半绿」 */
@@ -314,6 +372,7 @@ class FastingFragment : Fragment(R.layout.fragment_fasting) {
         // 不允许翻到未来（未来不会有记录，翻过去只是空白）
         windowEnd = if (next.isAfter(LocalDate.now())) LocalDate.now() else next
         renderStats()
+        renderHistory()
     }
 
     // ---------------------------------------------------------------- 格式化

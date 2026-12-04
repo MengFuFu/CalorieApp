@@ -66,4 +66,16 @@
 
     <string name="fasting_duration_min">%1$d分</string>
     <string name="fasting_help_toast">断食期间只能喝水、黑咖啡等 0 热量饮品</string>
+
+    <string name="fasting_record_title">断食记录</string>
+    <string name="fasting_record_empty">这段时间还没有断食记录</string>
+    <string name="fasting_record_footer">没有更多数据</string>
+    <string name="fasting_record_duration_label">总时长</string>
+    <string name="fasting_record_hour_unit">小时</string>
+    <string name="fasting_record_min_unit">分</string>
+    <string name="fasting_record_status_broken">中断断食</string>
+    <string name="fasting_record_delete">删除这条记录</string>
+    <string name="fasting_record_deleted">已删除</string>
+
+    <string name="fasting_record_plan_summary">方案 %1$s，删除后不可恢复，确定删除？</string>
 </resources>

@@ -28,4 +28,13 @@
     <!-- 计划列表里的星星：实心金黄 / 未点亮浅灰 -->
     <color name="fasting_star_on">#FFC83D</color>
     <color name="fasting_star_off">#E6E6E6</color>
+
+    <!-- 断食记录列表 -->
+    <color name="fasting_record_card">#FFFDF7</color>
+    <color name="fasting_rail">#E7F0E2</color>
+    <color name="fasting_chip_broken_bg">#FDECEA</color>
+    <color name="fasting_chip_done_bg">#E9F7EE</color>
+    <color name="fasting_dot_green">#3CC46B</color>
+    <color name="fasting_dot_red">#E8807A</color>
+    <color name="fasting_delete_bg">#D9D9D9</color>
 </resources>

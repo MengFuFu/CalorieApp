@@ -24,4 +24,7 @@ interface FastingRepository {
 
     /** 取消：把当前会话直接删掉，不进入统计 */
     suspend fun cancelCurrent()
+
+    /** 删除一条历史记录（设计稿卡片右上角的 ×）。删的就是那条，不影响当前进行中的会话 */
+    suspend fun remove(id: Long)
 }

@@ -7,6 +7,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -54,5 +55,17 @@ class FastingRepositoryImplTest {
         val all = repo.observeAll().first()
         assertEquals(0, all.size)
         assertEquals(0, all.summaryIn(LocalDate.now().plusDays(42)).fastingDays)
+    }
+
+    @Test
+    fun `删除后列表里不再有这条记录`() = runTest {
+        repo.start(FastingPlan.H16_8, LocalDateTime.now().minusHours(3))
+        repo.end(LocalDateTime.now())
+        val target = repo.observeAll().first().first()
+
+        repo.remove(target.id)
+
+        val after = repo.observeAll().first()
+        assertTrue(after.none { it.id == target.id })
     }
 }

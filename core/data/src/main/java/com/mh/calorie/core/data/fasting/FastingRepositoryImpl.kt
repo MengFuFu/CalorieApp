@@ -60,4 +60,11 @@ class FastingRepositoryImpl @Inject constructor() : FastingRepository {
             _sessions.value = _sessions.value.filterNot { it.id == current.id }
         }
     }
+
+    override suspend fun remove(id: Long) {
+        mutex.withLock {
+            // 只删指定 id；用 filterNot 而不是重新赋值整个列表，避免误删并发写入的新会话
+            _sessions.value = _sessions.value.filterNot { it.id == id }
+        }
+    }
 }
