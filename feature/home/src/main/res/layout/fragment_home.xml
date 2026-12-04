@@ -567,15 +567,17 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/home_action_weight"
-                                android:textColor="@color/accent_orange"
-                                app:strokeColor="@color/accent_orange" />
+                                android:textColor="@color/white"
+                                app:backgroundTint="@color/home_accent_weight"
+                                app:strokeWidth="0dp" />
+
                         </LinearLayout>
 
                         <TextView
                             android:id="@+id/tvWeightTarget"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_4"
+                            android:layout_marginTop="@dimen/space_8"
                             android:text="目标59.9公斤"
                             android:textAppearance="@style/TextAppearance.Momo.Caption" />
                     </LinearLayout>
@@ -651,13 +653,16 @@
                                 style="@style/Widget.Momo.Button.Pill.Compact"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/home_action_sport" />
+                                android:text="@string/home_action_sport"
+                                android:textColor="@color/white"
+                                app:backgroundTint="@color/home_accent_sport"
+                                app:strokeWidth="0dp" />
                         </LinearLayout>
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_4"
+                            android:layout_marginTop="@dimen/space_8"
                             android:text="@string/home_sport_today"
                             android:textAppearance="@style/TextAppearance.Momo.Caption" />
                     </LinearLayout>
@@ -723,8 +728,8 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:maxLines="1"
                                 android:ellipsize="end"
+                                android:layout_marginTop="@dimen/space_8"
                                 android:text="@string/home_fasting_hint"
                                 android:textAppearance="@style/TextAppearance.Momo.Caption" />
 
@@ -734,7 +739,10 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="@dimen/space_8"
-                                android:text="@string/home_action_fasting" />
+                                android:text="@string/home_action_fasting"
+                                android:textColor="@color/white"
+                                app:backgroundTint="@color/home_accent_fasting"
+                                app:strokeWidth="0dp" />
                             <!-- 断食中：填充珊瑚红、两行白字（状态 + 倒计时），宽度吃满剩余空间 -->
                             <LinearLayout
                                 android:id="@+id/layoutFastingPill"
@@ -835,8 +843,9 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/home_action_water"
-                                android:textColor="@color/accent_blue"
-                                app:strokeColor="@color/accent_blue" />
+                                android:textColor="@color/white"
+                                app:backgroundTint="@color/home_accent_water"
+                                app:strokeWidth="0dp" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -853,14 +862,6 @@
                                 android:layout_weight="1"
                                 android:text="目标 1650 ml"
                                 android:textAppearance="@style/TextAppearance.Momo.Caption" />
-
-                            <TextView
-                                android:id="@+id/tvWaterOther"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/home_water_other"
-                                android:textAppearance="@style/TextAppearance.Momo.Caption"
-                                android:textColor="@color/accent_blue" />
 
                             <ImageView
                                 android:layout_width="12dp"

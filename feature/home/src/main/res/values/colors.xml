@@ -4,5 +4,10 @@
     <!-- 断食进行中的珊瑚红，与 feature:fasting 的 fasting_coral 同值；
      feature 之间不能互相引资源，所以各模块各存一份 -->
     <color name="home_coral">#E8807A</color>
+    <!-- 首页功能卡按钮的实心填充色，取自四张卡图标的主色（ic_scale / ic_dumbbell / ic_fasting / ic_water_cup） -->
+    <color name="home_accent_weight">#49C6B6</color>
+    <color name="home_accent_sport">#7C5CFA</color>
+    <color name="home_accent_fasting">#F0874C</color>
+    <color name="home_accent_water">#769CE4</color>
 
 </resources>

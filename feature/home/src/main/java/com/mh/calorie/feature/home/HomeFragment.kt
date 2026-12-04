@@ -321,7 +321,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         binding.cardWater.setOnClickListener { toWater() }
         binding.btnRecordWater.setOnClickListener { toWater() }
-        binding.tvWaterOther.setOnClickListener { toWater() }
     }
 
     private fun comingSoon(label: String, module: String) {
