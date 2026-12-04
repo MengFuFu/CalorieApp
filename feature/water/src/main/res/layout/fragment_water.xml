@@ -77,13 +77,13 @@
         <!-- 玻璃杯：自绘杯身 + 水，文字叠在中间 -->
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="190dp"
+            android:layout_height="250dp"
             android:layout_marginTop="6dp">
 
             <com.mh.calorie.feature.water.WaterGlassView
                 android:id="@+id/waterGlass"
-                android:layout_width="150dp"
-                android:layout_height="190dp"
+                android:layout_width="190dp"
+                android:layout_height="250dp"
                 android:layout_gravity="center_horizontal" />
 
             <LinearLayout

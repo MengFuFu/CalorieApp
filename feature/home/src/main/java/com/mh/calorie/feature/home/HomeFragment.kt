@@ -24,11 +24,14 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.mh.calorie.core.domain.repository.FastingRepository
 import com.mh.calorie.core.domain.repository.FoodLogRepository
+import com.mh.calorie.core.domain.repository.WaterRepository
 import com.mh.calorie.core.model.FastingSession
 import com.mh.calorie.core.model.FoodLog
 import com.mh.calorie.core.model.SportRecord
 import com.mh.calorie.core.model.NutritionTarget
+import com.mh.calorie.core.model.WaterRecord
 import com.mh.calorie.core.model.activeSession
+import com.mh.calorie.core.model.netOn
 import com.mh.calorie.core.model.ofDate
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -59,6 +62,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private var fastingButtonDefaultTint: ColorStateList? = null
 
     private var target: NutritionTarget = NutritionTarget.DEFAULT
+
+    @Inject
+    lateinit var waterRepo: WaterRepository
+
+    private var allWater: List<WaterRecord> = emptyList()
+
+    /** 每日喝水目标，接口给 0 时退回 1650，避免首页显示「目标 0 ml」 */
+    private var waterGoalMl: Int = DEFAULT_WATER_GOAL_ML
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
@@ -104,6 +115,24 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 fastingRepo.observeAll().collect { snapshot ->
                     fastingSessions = snapshot
                     renderFastingCard()
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                waterRepo.observeAll().collect { snapshot ->
+                    allWater = snapshot
+                    renderWaterCard()
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                waterRepo.observeGoalMl().collect { goal ->
+                    waterGoalMl = if(goal > 0) goal else DEFAULT_WATER_GOAL_ML
+                    renderWaterCard()
                 }
             }
         }
@@ -171,6 +200,18 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         setText(getString(R.string.home_macro_value, gram(current), gram(target)))
         val percent = if (target <= 0f) 0 else (current / target * 100f).roundToInt()
         setProgress(percent.coerceIn(0, 100))
+    }
+
+    /**
+     * 只重绘喝水卡。
+     *
+     * 不放进 render()：喝水每秒都可能变，而 render() 会连带重算弧形进度和三条宏量，
+     * 那是三联的界面重建，没必要。
+     */
+    private fun renderWaterCard() {
+        val total = allWater.netOn(LocalDate.now())
+        binding.tvWaterMl.text = getString(R.string.home_water_ml, total)
+        binding.tvWaterTarget.text = getString(R.string.home_water_target, waterGoalMl)
     }
 
     /**
@@ -305,5 +346,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         val padEnd = (rowW - (cx + endDx) - labelR.width / 2f).toInt()
         binding.llBurned.updatePadding(right = padEnd.coerceAtLeast(0))
+    }
+
+    private companion object {
+        const val DEFAULT_WATER_GOAL_ML = 1650
     }
 }

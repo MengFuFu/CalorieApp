@@ -558,7 +558,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="52.0"
+                                android:text="52.0 kg"
                                 android:textAppearance="@style/TextAppearance.Momo.NumberMedium" />
 
                             <com.google.android.material.button.MaterialButton
@@ -641,16 +641,9 @@
                                     android:id="@+id/tvSportKcal"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="0"
+                                    android:text="0 kcal"
                                     android:textAppearance="@style/TextAppearance.Momo.NumberMedium" />
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="2dp"
-                                    android:layout_marginBottom="4dp"
-                                    android:text="@string/unit_kcal"
-                                    android:textAppearance="@style/TextAppearance.Momo.Caption" />
                             </LinearLayout>
 
                             <com.google.android.material.button.MaterialButton
@@ -833,7 +826,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="0"
+                                android:text="0 ml"
                                 android:textAppearance="@style/TextAppearance.Momo.NumberMedium" />
 
                             <com.google.android.material.button.MaterialButton

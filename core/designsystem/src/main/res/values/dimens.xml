@@ -54,10 +54,10 @@
     <dimen name="home_gauge_height">176dp</dimen>
     <!-- 吉祥物占位（暂不做角色，先留出位置，之后换图片直接填进来） -->
     <dimen name="home_mascot_size">150dp</dimen>
-    <!-- 三行功能卡的行高，实测反推：92 / 128 / 128 -->
-    <dimen name="home_row1_height">92dp</dimen>
-    <dimen name="home_row2_height">128dp</dimen>
-    <dimen name="home_row3_height">128dp</dimen>
+    <!-- 三行功能卡的行高 -->
+    <dimen name="home_row1_height">104dp</dimen>
+    <dimen name="home_row2_height">148dp</dimen>
+    <dimen name="home_row3_height">148dp</dimen>
 
     <dimen name="page_top_bar_height">48dp</dimen>
     <dimen name="chart_height">190dp</dimen>
