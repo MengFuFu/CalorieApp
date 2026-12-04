@@ -32,4 +32,5 @@
     <string name="week_wed">周三</string>
     <string name="weight_month_next">下一个月</string>
     <string name="weight_month_prev">上一个月</string>
+    <string name="water_glass_percent">（进度：%1$d%%）</string>
 </resources>

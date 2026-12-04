@@ -110,9 +110,12 @@ class WaterFragment : Fragment(R.layout.fragment_water) {
         }
         binding.tvPercent.text = getString(R.string.water_percent_value, percent)
         binding.tvGoal.text = getString(R.string.water_goal_ml, goalMl)
+        // 玻璃杯里的数字（binding.tvTodayMl 命中 97 行那个，224 行那个取不到）
         binding.tvTodayMl.text = getString(R.string.water_today_ml, totalMl)
         binding.pbWater.progress = percent
         binding.pbWater.post { moveMarker(percent) }
+        // 新增：把百分比转成 0f~1f 的水位，杯子才会涨水 + 摇晃
+        binding.waterGlass.setRatio(percent / 100f)
 
         renderRecords(dayRecords)
     }
