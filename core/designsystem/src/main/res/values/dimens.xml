@@ -71,4 +71,7 @@
 
     <dimen name="stats_header_height">52dp</dimen>
     <dimen name="profile_header_height">56dp</dimen>
+
+    <!-- 首页步数卡（独占一行，内容两行：图标+标题 / 数字+目标） -->
+    <dimen name="home_steps_card_height">108dp</dimen>
 </resources>

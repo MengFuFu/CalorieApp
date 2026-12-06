@@ -37,6 +37,7 @@ mockk = "1.13.12"
 turbine = "1.1.0"
 
 javaxInject = "1"
+coreKtx = "1.19.0"
 
 [libraries]
 # --- 基础 ---
@@ -104,6 +105,7 @@ ksp-gradlePlugin = { module = "com.google.devtools.ksp:symbol-processing-gradle-
 hilt-gradlePlugin = { module = "com.google.dagger:hilt-android-gradle-plugin", version.ref = "hilt" }
 
 javax-inject = { module = "javax.inject:javax.inject", version.ref = "javaxInject" }
+core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

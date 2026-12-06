@@ -97,4 +97,5 @@ dependencies {
     implementation(project(":feature:plan"))
     implementation(project(":feature:home"))
     implementation(project(":feature:fasting"))
+    implementation(project(":feature:steps"))
 }

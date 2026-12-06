@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 圆环绘制区直径：截图实测约 200dp，留余量给圆弧的圆头 -->
+    <dimen name="steps_ring_size">210dp</dimen>
+    <!-- 圆环线宽 -->
+    <dimen name="steps_ring_width">10dp</dimen>
+    <!-- 设置行行高 -->
+    <dimen name="steps_row_height">52dp</dimen>
+</resources>

@@ -24,11 +24,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.mh.calorie.core.domain.repository.FastingRepository
 import com.mh.calorie.core.domain.repository.FoodLogRepository
+import com.mh.calorie.core.domain.repository.StepRepository
 import com.mh.calorie.core.domain.repository.WaterRepository
 import com.mh.calorie.core.model.FastingSession
 import com.mh.calorie.core.model.FoodLog
 import com.mh.calorie.core.model.SportRecord
 import com.mh.calorie.core.model.NutritionTarget
+import com.mh.calorie.core.model.StepCount
 import com.mh.calorie.core.model.WaterRecord
 import com.mh.calorie.core.model.activeSession
 import com.mh.calorie.core.model.netOn
@@ -70,6 +72,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     /** 每日喝水目标，接口给 0 时退回 1650，避免首页显示「目标 0 ml」 */
     private var waterGoalMl: Int = DEFAULT_WATER_GOAL_ML
+
+    @Inject
+    lateinit var stepRepo: StepRepository
+
+    private var stepToday: StepCount? = null
+    private var stepGoal: Int = 0
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
@@ -133,6 +141,23 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 waterRepo.observeGoalMl().collect { goal ->
                     waterGoalMl = if(goal > 0) goal else DEFAULT_WATER_GOAL_ML
                     renderWaterCard()
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                stepRepo.observeToday().collect { snapshot ->
+                    stepToday = snapshot
+                    renderStepsCard()
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                stepRepo.observeGoal().collect { value ->
+                    stepGoal = value
+                    renderStepsCard()
                 }
             }
         }
@@ -252,6 +277,16 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
     }
 
+    /**
+     * 步数卡：只有数字和目标，没有按钮（整卡可点，直接进步数页）。
+     * 和喝水卡一样单独渲染，避免每秒的步数变化连带重算弧形与宏量。
+     */
+    private fun renderStepsCard() {
+        val steps = stepToday?.steps ?: 0
+        binding.tvSteps.text = getString(R.string.home_steps_value, steps)
+        binding.tvStepsGoal.text = getString(R.string.home_steps_goal, stepGoal)
+    }
+
     private fun ensureTicker() {
         if(fastingTicker?.isActive == true) return
         fastingTicker = viewLifecycleOwner.lifecycleScope.launch {
@@ -321,6 +356,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         binding.cardWater.setOnClickListener { toWater() }
         binding.btnRecordWater.setOnClickListener { toWater() }
+
+        binding.cardSteps.setOnClickListener {
+            findNavController().navigate(Uri.parse(MomoRoute.STEPS_HOME))
+        }
     }
 
     private fun comingSoon(label: String, module: String) {

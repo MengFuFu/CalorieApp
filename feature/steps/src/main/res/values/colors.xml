@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 步数的主题色：取自卡片图标（琥珀橙），圆环进度也用它 -->
+    <color name="steps_amber">#F2A93B</color>
+    <!-- 圆环底色：比 divider 更淡，避免和进度弧抢眼 -->
+    <color name="steps_ring_track">#F2F3F5</color>
+</resources>

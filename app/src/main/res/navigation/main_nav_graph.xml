@@ -36,6 +36,13 @@
     </fragment>
 
     <fragment
+        android:id="@+id/stepsFragment"
+        android:name="com.mh.calorie.feature.steps.StepsFragment"
+        android:label="步数">
+        <deepLink app:uri="momo://steps/home" />
+    </fragment>
+
+    <fragment
         android:id="@+id/weightHistoryFragment"
         android:name="com.mh.calorie.feature.record.history.WeightHistoryFragment"
         android:label="@string/weight_history_title">

@@ -57,4 +57,6 @@ object MomoRoute {
 
     /** 生活美食详情；后接 /日期/索引，例如 momo://stats/life-food/2026-12-01/0 */
     const val LIFE_FOOD_DETAIL = "momo://stats/life-food"
+    /** 步数页：首页步数卡点进来 */
+    const val STEPS_HOME = "momo://steps/home"
 }

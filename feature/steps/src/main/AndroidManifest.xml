@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Android 10 起读计步传感器需要运动识别权限；低版本不声明也能用，
+         但统一声明一次更省事，运行时再用 checkSelfPermission 判断 -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+</manifest>
