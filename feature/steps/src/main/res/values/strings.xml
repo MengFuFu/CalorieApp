@@ -31,4 +31,5 @@
     <string name="steps_no_sensor">这台设备没有计步传感器</string>
     <string name="steps_permission_denied">未授予运动识别权限，读不到步数</string>
     <string name="steps_permission_hint">请在系统设置里允许「健身运动」权限</string>
+    <string name="steps_recalibrated">已重新校准，今天从 0 步重新计算</string>
 </resources>

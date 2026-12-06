@@ -30,11 +30,13 @@ import com.mh.calorie.core.model.FastingSession
 import com.mh.calorie.core.model.FoodLog
 import com.mh.calorie.core.model.SportRecord
 import com.mh.calorie.core.model.NutritionTarget
+import com.mh.calorie.core.model.StepAvailability
 import com.mh.calorie.core.model.StepCount
 import com.mh.calorie.core.model.WaterRecord
 import com.mh.calorie.core.model.activeSession
 import com.mh.calorie.core.model.netOn
 import com.mh.calorie.core.model.ofDate
+import com.mh.calorie.core.ui.time.startDateChangeTicker
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -77,6 +79,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     lateinit var stepRepo: StepRepository
 
     private var stepToday: StepCount? = null
+
+    /** 步数数据源是否可用 */
+    private var stepAvailability: StepAvailability = StepAvailability.OK
     private var stepGoal: Int = 0
 
     private var _binding: FragmentHomeBinding? = null
@@ -160,6 +165,20 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     renderStepsCard()
                 }
             }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                stepRepo.observeAvailability().collect { state ->
+                    stepAvailability = state
+                    renderStepsCard()
+                }
+            }
+        }
+
+        // 跨天：首页三张卡（步数、喝水、食物）都按"今天"取数，日期一换就整页重绘
+        startDateChangeTicker { newDate ->
+            stepRepo.onDateRolledOver()
+            render()
         }
     }
 
@@ -282,9 +301,21 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
      * 和喝水卡一样单独渲染，避免每秒的步数变化连带重算弧形与宏量。
      */
     private fun renderStepsCard() {
-        val steps = stepToday?.steps ?: 0
-        binding.tvSteps.text = getString(R.string.home_steps_value, steps)
-        binding.tvStepsGoal.text = getString(R.string.home_steps_goal, stepGoal)
+        when (stepAvailability) {
+            StepAvailability.OK -> {
+                val steps = stepToday?.steps ?: 0
+                binding.tvSteps.text = getString(R.string.home_steps_value, steps)
+                binding.tvStepsGoal.text = getString(R.string.home_steps_goal, stepGoal)
+            }
+            StepAvailability.NO_SENSOR -> {
+                binding.tvSteps.text = getString(R.string.home_steps_unavailable)
+                binding.tvStepsGoal.text = getString(R.string.home_steps_no_sensor)
+            }
+            StepAvailability.PERMISSION_REQUIRED -> {
+                binding.tvSteps.text = getString(R.string.home_steps_unavailable)
+                binding.tvStepsGoal.text = getString(R.string.home_steps_permission)
+            }
+        }
     }
 
     private fun ensureTicker() {

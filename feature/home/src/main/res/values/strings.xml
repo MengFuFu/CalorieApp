@@ -37,4 +37,7 @@
     <string name="home_steps">步数</string>
     <string name="home_steps_value">%1$d</string>
     <string name="home_steps_goal">目标 %1$d 步</string>
+    <string name="home_steps_unavailable">—</string>
+    <string name="home_steps_no_sensor">无计步传感器</string>
+    <string name="home_steps_permission">需要运动权限</string>
 </resources>

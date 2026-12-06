@@ -10,6 +10,7 @@ import android.hardware.SensorManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import com.mh.calorie.core.domain.repository.StepRepository
+import com.mh.calorie.core.model.StepAvailability
 import com.mh.calorie.core.model.StepCount
 import com.mh.calorie.core.model.StepMetrics
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -24,16 +25,13 @@ import kotlinx.coroutines.flow.map
 /**
  * 用手机自带的计步传感器实现步数仓储。
  *
- * 三个必须知道的点：
- *  1. TYPE_STEP_COUNTER 返回的是「开机以来的累计值」，不是今天的步数。
- *     所以要在 SharedPreferences 里存一个基线（baseline），今天步数 = 累计值 - 基线。
- *  2. 基线必须和日期一起存。跨天（或跨重启）时累计值不会归零，
- *     但「今天」应该从 0 开始，所以日期变了就重置基线。
- *  3. Android 10（API 29）起读计步要 ACTIVITY_RECOGNITION 权限，
- *     没授权就注册不上传感器 —— 此时先给 0，等界面上授权成功再 refresh()。
- *
- * 目前进程活着才会计步（没有前台服务），和项目里其他内存实现的口径一致；
- * 接 Room + 前台服务时，把 publishToday() 里的落库补上即可。
+ * 关键事实：TYPE_STEP_COUNTER 给的是「开机以来的累计值」，
+ * 所以“今天走了多少”永远是「现在的累计值 − 今天 0 点的累计值」。
+ * 难点全在“怎么拿到今天 0 点的累计值”：
+ *  - 零点那一刻 App 几乎不可能在前台，回调不会发生；
+ *  - 手机重启后累计值会归零；
+ *  - 传感器重校准也可能让累计值跳变。
+ * 所以这里存的是「上一次采样」，再由 StepBaselineCalculator 推出今天的基线。
  */
 @Singleton
 class SensorStepRepositoryImpl @Inject constructor(
@@ -53,10 +51,17 @@ class SensorStepRepositoryImpl @Inject constructor(
 
     private val _goal = MutableStateFlow(prefs.getInt(KEY_GOAL, DEFAULT_GOAL))
 
-    /** 历史上每天的步数（升序），今天的条目由传感器回调实时改写 */
+    /** 数据源可用性，初值直接算一次，界面一订阅就能看到「没传感器 / 没权限」 */
+    private val _availability = MutableStateFlow(checkAvailability())
+
+    /** 历史上每天的步数（升序），今天的条目由采样实时改写 */
     private val _history = MutableStateFlow(seedHistory())
 
     init {
+        migrateLegacyPrefs()
+        // 先用磁盘上的上次采样算出今天的数，别等第一次回调——
+        // 用户不动手机时，回调可能几分钟才来一次。
+        publishStoredToday()
         registerIfPossible()
     }
 
@@ -71,6 +76,8 @@ class SensorStepRepositoryImpl @Inject constructor(
 
     override fun observeGoal(): Flow<Int> = _goal.asStateFlow()
 
+    override fun observeAvailability(): Flow<StepAvailability> = _availability.asStateFlow()
+
     override suspend fun setGoal(steps: Int) {
         val safe = steps.coerceIn(MIN_GOAL, MAX_GOAL)
         _goal.value = safe
@@ -84,9 +91,53 @@ class SensorStepRepositoryImpl @Inject constructor(
         registerIfPossible()
     }
 
+    /**
+     * 把此刻已知的累计值直接当成今天的基线，今天步数归零。
+     * 注意用的是 last_total（上一次采样）而不是"现在真实值"：
+     * 我们手里只有上次采样，用它做基线意味着"上次采样那一刻算今天起点"，
+     * 误差 = 上次采样到现在这几分钟 —— 比继续显示错乱的数字可接受。
+     */
+    override fun recalibrate() {
+        val lastTotal = readState().lastTotal
+        if (lastTotal == null) {
+            // 从没采过样，没东西可校准，只能重注册等第一次回调
+            refresh()
+            return
+        }
+
+        val today = LocalDate.now().toEpochDay()
+        prefs.edit()
+            .putLong(KEY_BASE_DAY, today)
+            .putFloat(KEY_BASE_TOTAL, lastTotal)
+            .apply()
+
+        publishToday(0) // 立刻让界面归零，不等下一次回调
+        refresh()
+    }
+
+    /**
+     * 跨天时把"今天的展示值"清零。
+     *
+     * 只动内存与历史里的今天这一条，不动 last_total / base_total：
+     *  - base_total 还是昨天的，第一次回调会走"跨天"分支，用 last_total 重设；
+     *  - 现在清屏只是避免用户看到"今天的日期 + 昨天的步数"。
+     */
+    override fun onDateRolledOver() {
+        val today = LocalDate.now().toEpochDay()
+        val baseDay = readState().baseDay
+
+        // 基线已经是今天 = 已经有回调处理过了，不用重复清
+        if (baseDay == null || baseDay == today) return
+
+        publishToday(0)
+    }
+
     // ------------------------------------------------------------ 传感器
 
     private fun registerIfPossible() {
+        // 每次注册前重算：用户可能刚在系统设置里开了权限
+        _availability.value = checkAvailability()
+
         val sensor = stepSensor ?: return
         if (needsPermission() && !permissionGranted()) return
         sensorManager?.registerListener(this, sensor, SensorManager.SENSOR_DELAY_UI)
@@ -94,25 +145,79 @@ class SensorStepRepositoryImpl @Inject constructor(
 
     override fun onSensorChanged(event: SensorEvent) {
         if (event.sensor.type != Sensor.TYPE_STEP_COUNTER) return
+
         val total = event.values[0]
-        val today = LocalDate.now()
-        val savedDate = LocalDate.ofEpochDay(prefs.getLong(KEY_BASE_DATE, today.toEpochDay()))
+        val nowMillis = System.currentTimeMillis()
+        val today = LocalDate.now().toEpochDay()
 
-        // 首次使用、跨天、或基线丢失：就地把当前累计值当基线，今天从 0 起
-        if (savedDate != today || !prefs.contains(KEY_BASELINE)) {
-            prefs.edit()
-                .putFloat(KEY_BASELINE, total)
-                .putLong(KEY_BASE_DATE, today.toEpochDay())
-                .apply()
-            publishToday(0)
-            return
-        }
+        val result = StepBaselineCalculator.compute(readState(), total, today)
 
-        val baseline = prefs.getFloat(KEY_BASELINE, total)
-        publishToday((total - baseline).toInt().coerceAtLeast(0))
+        // 一次写入四个量：顺序无关，都是同步 commit 语义的 apply
+        prefs.edit()
+            .putFloat(KEY_LAST_TOTAL, total)
+            .putLong(KEY_LAST_TS, nowMillis)
+            .putLong(KEY_BASE_DAY, result.baseDay)
+            .putFloat(KEY_BASE_TOTAL, result.baseTotal)
+            .apply()
+
+        publishToday(result.steps)
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+
+    // ------------------------------------------------------------ 磁盘状态
+
+    /** 读磁盘上的三个量；缺任何一个都当成“没采过样” */
+    private fun readState(): StepBaselineCalculator.State =
+        StepBaselineCalculator.State(
+            lastTotal = if (prefs.contains(KEY_LAST_TOTAL)) prefs.getFloat(KEY_LAST_TOTAL, 0f) else null,
+            baseDay = if (prefs.contains(KEY_BASE_DAY)) prefs.getLong(KEY_BASE_DAY, 0L) else null,
+            baseTotal = if (prefs.contains(KEY_BASE_TOTAL)) prefs.getFloat(KEY_BASE_TOTAL, 0f) else null
+        )
+
+    /**
+     * 冷启动时先用上次采样估一个今天的数：
+     *  - 基线还是今天的 → 直接 last_total − base_total；
+     *  - 已经跨天 → 显示 0，等第一次回调再用“上次采样”当基线。
+     */
+    private fun publishStoredToday() {
+        val today = LocalDate.now().toEpochDay()
+        val state = readState()
+        val baseDay = state.baseDay ?: return
+        val baseTotal = state.baseTotal ?: return
+        val lastTotal = state.lastTotal ?: return
+
+        val steps = if (baseDay == today) {
+            (lastTotal - baseTotal).toInt().coerceAtLeast(0)
+        } else {
+            0
+        }
+        publishToday(steps)
+    }
+
+    /**
+     * 老版本存的是 baseline / baseline_date（没有 last_total），
+     * 升级后直接弃用：宁可今天从 0 重新起算，也不能拿错基线算出天文数字。
+     */
+    private fun migrateLegacyPrefs() {
+        if (!prefs.contains(KEY_LEGACY_BASELINE)) return
+        prefs.edit()
+            .remove(KEY_LEGACY_BASELINE)
+            .remove(KEY_LEGACY_BASE_DATE)
+            .apply()
+    }
+
+    // ------------------------------------------------------------ 可用性
+
+    /**
+     * 判定顺序：先看硬件有没有传感器，再看权限。
+     * 没传感器的话，权限给不给都读不到。
+     */
+    private fun checkAvailability(): StepAvailability = when {
+        stepSensor == null -> StepAvailability.NO_SENSOR
+        needsPermission() && !permissionGranted() -> StepAvailability.PERMISSION_REQUIRED
+        else -> StepAvailability.OK
+    }
 
     // ------------------------------------------------------------ 内存态
 
@@ -127,7 +232,7 @@ class SensorStepRepositoryImpl @Inject constructor(
 
     /**
      * 演示数据：前 6 天给点历史，周/月视图才有东西可看。
-     * 真机上这些数据以后由 Room 提供；先保留是为了让统计不是一片 0。
+     * 真机上这些数据以后由 Room 提供（第 5 项会换成真实持久化）。
      */
     private fun seedHistory(): List<StepCount> {
         val today = LocalDate.now()
@@ -146,9 +251,17 @@ class SensorStepRepositoryImpl @Inject constructor(
 
     private companion object {
         const val PREFS_NAME = "step_prefs"
-        const val KEY_BASELINE = "baseline"
-        const val KEY_BASE_DATE = "baseline_date"
         const val KEY_GOAL = "goal"
+
+        // 新算法：上次采样 + 当天基线
+        const val KEY_LAST_TOTAL = "last_total"
+        const val KEY_LAST_TS = "last_ts"
+        const val KEY_BASE_DAY = "base_day"
+        const val KEY_BASE_TOTAL = "base_total"
+
+        // 老版本的键，只用于升级时清理
+        const val KEY_LEGACY_BASELINE = "baseline"
+        const val KEY_LEGACY_BASE_DATE = "baseline_date"
 
         const val DEFAULT_GOAL = 5000
         const val MIN_GOAL = 1000

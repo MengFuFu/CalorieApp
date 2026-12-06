@@ -14,7 +14,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.mh.calorie.core.domain.repository.StepRepository
+import com.mh.calorie.core.model.StepAvailability
 import com.mh.calorie.core.model.StepCount
+import com.mh.calorie.core.ui.time.startDateChangeTicker
 import com.mh.calorie.feature.steps.databinding.FragmentStepsBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -41,6 +43,9 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
 
     private var recent: List<StepCount> = emptyList()
     private var goal: Int = DEFAULT_GOAL
+
+    /** 数据源可用性；不可用时界面显示提示而不是 0 */
+    private var availability: StepAvailability = StepAvailability.OK
 
     /** 授权结果回来后才算真正可用，所以放在 launcher 里 refresh */
     private val permissionLauncher = registerForActivityResult(
@@ -92,6 +97,21 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
                 }
             }
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                stepRepo.observeAvailability().collect { state ->
+                    availability = state
+                    render()
+                }
+            }
+        }
+
+        // 跨天：前台探针发现日期变化 → 通知仓储把今天清零 → 窗口跟着滚到新的一天
+        startDateChangeTicker { newDate ->
+            anchor = newDate
+            stepRepo.onDateRolledOver()
+            render()
+        }
     }
 
     override fun onResume() {
@@ -122,8 +142,14 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
         }
         binding.ring.setProgress(if (target <= 0f) 0f else totalSteps / target)
 
-        binding.tvSteps.text = totalSteps.toString()
-        binding.tvGoal.text = getString(R.string.steps_goal_value, goal)
+        // 读不到传感器时不要显示 0，否则和「今天真没走」分不开
+        if (availability == StepAvailability.OK) {
+            binding.tvSteps.text = totalSteps.toString()
+            binding.tvGoal.text = getString(R.string.steps_goal_value, goal)
+        } else {
+            binding.tvSteps.text = "--"
+            binding.tvGoal.text = availabilityHint()
+        }
         binding.tvDistance.text = String.format(Locale.US, "%.1f", distance)
         binding.tvKcal.text = kcal.roundToInt().toString()
         binding.tvRange.text = rangeLabel(days.first(), days.last())
@@ -195,10 +221,9 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.steps_explain_dialog_title)
             .setMessage(R.string.steps_explain_dialog_body)
-            .setPositiveButton(R.string.steps_explain_value) { dialog, _ ->
-                stepRepo.refresh()
-                toast(getString(R.string.steps_refresh_done))
-                dialog.dismiss()
+            .setPositiveButton(R.string.steps_refetch) { _, _ ->
+                stepRepo.recalibrate()
+                Toast.makeText(requireContext(), R.string.steps_recalibrated, Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -227,6 +252,12 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
                     requireContext(),
                     Manifest.permission.ACTIVITY_RECOGNITION
                 ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    private fun availabilityHint(): String = when (availability) {
+        StepAvailability.OK -> ""
+        StepAvailability.NO_SENSOR -> getString(R.string.steps_no_sensor)
+        StepAvailability.PERMISSION_REQUIRED -> getString(R.string.steps_permission_hint)
+    }
 
     private fun toast(text: String) {
         Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show()

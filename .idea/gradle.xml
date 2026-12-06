@@ -43,6 +43,7 @@
             <option value="$PROJECT_DIR$/feature/record" />
             <option value="$PROJECT_DIR$/feature/sport" />
             <option value="$PROJECT_DIR$/feature/stats" />
+            <option value="$PROJECT_DIR$/feature/steps" />
             <option value="$PROJECT_DIR$/feature/water" />
           </set>
         </option>
