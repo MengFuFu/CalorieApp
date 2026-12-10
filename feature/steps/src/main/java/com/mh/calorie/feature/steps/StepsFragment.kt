@@ -30,6 +30,8 @@ import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.roundToInt
 import android.provider.Settings
+import android.widget.TextView
+import com.google.android.material.button.MaterialButton
 
 @AndroidEntryPoint
 class StepsFragment : Fragment(R.layout.fragment_steps) {
@@ -344,24 +346,49 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
     }
 
     /** 先解释再申请：系统弹窗只出现一次机会时，用户更可能点"允许" */
+    /** 权限解释框：实心按钮、白字/红字 */
     private fun showPermissionRationale() {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.steps_permission_rationale_title)
-            .setMessage(R.string.steps_permission_rationale_body)
-            .setPositiveButton(R.string.steps_permission_allow) { _, _ ->
-                permissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        showPillDialog(
+            title = getString(R.string.steps_permission_rationale_title),
+            message = getString(R.string.steps_permission_rationale_body),
+            confirmText = getString(R.string.steps_permission_allow),
+            onConfirm = { permissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION) },
+        )
     }
 
+    /** 永久拒绝：只能引导去设置 */
     private fun showPermissionSettingsDialog() {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.steps_permission_settings_title)
-            .setMessage(R.string.steps_permission_settings_body)
-            .setPositiveButton(R.string.steps_permission_go_settings) { _, _ -> openAppSettings() }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        showPillDialog(
+            title = getString(R.string.steps_permission_settings_title),
+            message = getString(R.string.steps_permission_settings_body),
+            confirmText = getString(R.string.steps_permission_go_settings),
+            onConfirm = { openAppSettings() },
+        )
+    }
+
+    private fun showPillDialog(
+        title: String,
+        message: String,
+        confirmText: String,
+        onConfirm: () -> Unit,
+    ) {
+        val content = layoutInflater.inflate(R.layout.dialog_permission, null)
+        content.findViewById<TextView>(R.id.tvDialogTitle).text = title
+        content.findViewById<TextView>(R.id.tvDialogMessage).text = message
+        val btnConfirm = content.findViewById<MaterialButton>(R.id.btnDialogConfirm)
+        val btnCancel = content.findViewById<MaterialButton>(R.id.btnDialogCancel)
+        btnConfirm.text = confirmText
+
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setView(content)
+            .create()
+
+        btnConfirm.setOnClickListener {
+            dialog.dismiss()
+            onConfirm()
+        }
+        btnCancel.setOnClickListener { dialog.dismiss() }
+        dialog.show()
     }
 
     /** 跳到本应用的系统设置页（唯一能重新打开"不再询问"权限的入口） */

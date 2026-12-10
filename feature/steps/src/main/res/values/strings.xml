@@ -48,4 +48,5 @@
     <string name="steps_permission_settings_body">系统已不再弹出权限框。请到 设置 → 应用 → 本应用 → 权限 中打开 运动与健身 ，再回到本页。</string>
     <string name="steps_permission_go_settings">去设置</string>
     <string name="steps_permission_granted">已开启</string>
+    <string name="action_cancel">取消</string>
 </resources>

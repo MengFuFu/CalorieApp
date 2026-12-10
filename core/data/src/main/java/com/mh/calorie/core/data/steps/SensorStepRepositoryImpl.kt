@@ -8,6 +8,7 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
+import android.util.Log
 import androidx.core.content.ContextCompat
 import com.mh.calorie.core.domain.repository.StepRepository
 import com.mh.calorie.core.model.StepAvailability
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 
 /**
  * 用手机自带的计步传感器实现步数仓储。
@@ -57,6 +59,8 @@ class SensorStepRepositoryImpl @Inject constructor(
     /** 历史上每天的步数（升序），今天的条目由采样实时改写 */
     private val _history = MutableStateFlow(seedHistory())
 
+    private var registered = false
+
     init {
         migrateLegacyPrefs()
         // 先用磁盘上的上次采样算出今天的数，别等第一次回调——
@@ -66,7 +70,10 @@ class SensorStepRepositoryImpl @Inject constructor(
     }
 
     override fun observeToday(): Flow<StepCount> =
-        _today.map { StepMetrics.of(LocalDate.now(), it) }
+        _today
+            // 订阅时补注册：权限可能是 App 启动之后才授予的，init 那次注册会落空
+            .onStart { refresh() }
+            .map { StepMetrics.of(LocalDate.now(), it) }
 
     override fun observeRecent(days: Int): Flow<List<StepCount>> =
         _history.map { list ->
@@ -88,6 +95,7 @@ class SensorStepRepositoryImpl @Inject constructor(
 
     override fun refresh() {
         sensorManager?.unregisterListener(this)
+        registered = false
         registerIfPossible()
     }
 
@@ -135,12 +143,16 @@ class SensorStepRepositoryImpl @Inject constructor(
     // ------------------------------------------------------------ 传感器
 
     private fun registerIfPossible() {
+        if (registered) return
         // 每次注册前重算：用户可能刚在系统设置里开了权限
         _availability.value = checkAvailability()
 
         val sensor = stepSensor ?: return
         if (needsPermission() && !permissionGranted()) return
         sensorManager?.registerListener(this, sensor, SensorManager.SENSOR_DELAY_UI)
+        val ok = sensorManager?.registerListener(this, sensor, SensorManager.SENSOR_DELAY_UI) ?: false
+        registered = ok
+        Log.d(TAG, "register ok=$ok availability=${_availability.value} sensor=$sensor")
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -160,6 +172,7 @@ class SensorStepRepositoryImpl @Inject constructor(
             .putFloat(KEY_BASE_TOTAL, result.baseTotal)
             .apply()
 
+        Log.d(TAG, "onSensorChanged total=$total steps=${result.steps}")
         publishToday(result.steps)
     }
 
@@ -222,19 +235,21 @@ class SensorStepRepositoryImpl @Inject constructor(
     // ------------------------------------------------------------ 内存态
 
     private fun publishToday(steps: Int) {
-        if (_today.value == steps) return
-        _today.value = steps
         val today = LocalDate.now()
-        val todays = StepMetrics.of(today, steps)
-        _history.value = _history.value
-            .filterNot { it.date == today } + todays
+        if(_today.value != steps) _today.value = steps
+
+        // 历史里今天那条必须跟 _today 一致：否则详情页显示种子值、首页显示 0
+        if(_history.value.firstOrNull { it.date == today }?.steps != steps) {
+            _history.value = _history.value.filterNot { it.date == today } +
+                    StepMetrics.of(today, steps)
+        }
     }
 
-    /** 演示数据：造 60 天，日/周/月三个视图都有东西可看 */
+    /** 演示数据：只造过去 59 天，绝不造今天——今天的数必须来自真实传感器 */
     private fun seedHistory(): List<StepCount> {
         val today = LocalDate.now()
         val list = mutableListOf<StepCount>()
-        for (dayOffset in 59 downTo 0) {
+        for (dayOffset in 59 downTo 1) { // 59..1，不含 0
             val date = today.minusDays(dayOffset.toLong())
             val step = (1000..9000).random()
             list.add(StepMetrics.of(date, step))
@@ -262,6 +277,7 @@ class SensorStepRepositoryImpl @Inject constructor(
         const val KEY_LEGACY_BASELINE = "baseline"
         const val KEY_LEGACY_BASE_DATE = "baseline_date"
 
+        const val TAG = "StepSensor"
         const val DEFAULT_GOAL = 5000
         const val MIN_GOAL = 1000
         const val MAX_GOAL = 50000

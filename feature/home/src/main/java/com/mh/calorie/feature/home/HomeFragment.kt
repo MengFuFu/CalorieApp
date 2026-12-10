@@ -185,6 +185,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     /** 从食物库/运动库返回时会重新可见，这里刷一次，保证数字是最新的 */
     override fun onResume() {
         super.onResume()
+        // 从系统设置里授权回来、或从别的页面切回来时，确保监听是活的
+        stepRepo.refresh()
         if (_binding != null) render()
     }
 

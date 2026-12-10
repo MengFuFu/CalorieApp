@@ -6,4 +6,8 @@
     <color name="steps_ring_track">#F2F3F5</color>
     <color name="steps_grid">#ECECEC</color>
     <color name="steps_axis_text">#9AA0A6</color>
+
+    <color name="steps_action">#2FCB62</color>   <!-- 主按钮：纯色绿填充 -->
+    <color name="steps_muted">#F2F4F3</color>   <!-- 次按钮：浅灰填充 -->
+    <color name="steps_danger">#E4675C</color>  <!-- 次按钮：红字 -->
 </resources>
