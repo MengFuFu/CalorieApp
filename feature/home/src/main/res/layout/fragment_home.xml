@@ -873,74 +873,75 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardSteps"
-                    style="@style/Widget.Momo.Card"
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardSteps"
+                style="@style/Widget.Momo.Card"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/home_steps_card_height"
+                android:layout_marginTop="@dimen/card_gap">
+
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/home_steps_card_height"
-                    android:layout_marginTop="@dimen/card_gap">
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_padding">
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:orientation="vertical"
-                        android:padding="@dimen/card_padding">
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
+                        <ImageView
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:contentDescription="@string/home_steps"
+                            android:src="@drawable/ic_steps_footprint" />
+
+                        <TextView
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                            android:layout_marginStart="@dimen/space_8"
+                            android:layout_weight="1"
+                            android:text="@string/home_steps"
+                            android:textAppearance="@style/TextAppearance.Momo.CardTitle" />
 
-                            <ImageView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:contentDescription="@string/home_steps"
-                                android:src="@drawable/ic_steps_footprint" />
-
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/space_8"
-                                android:layout_weight="1"
-                                android:text="@string/home_steps"
-                                android:textAppearance="@style/TextAppearance.Momo.CardTitle" />
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_chevron_right" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_8"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/tvSteps"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFeatureSettings="tnum"
-                                android:textAppearance="@style/TextAppearance.Momo.NumberMedium"
-                                tools:text="2006" />
-
-                            <TextView
-                                android:id="@+id/tvStepsGoal"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/space_8"
-                                android:layout_weight="1"
-                                android:textAppearance="@style/TextAppearance.Momo.Caption"
-                                tools:text="目标 5000 步" />
-                        </LinearLayout>
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_right" />
                     </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
 
-            </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_8"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvSteps"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
+                            android:textAppearance="@style/TextAppearance.Momo.NumberMedium"
+                            tools:text="2006" />
+
+                        <TextView
+                            android:id="@+id/tvStepsGoal"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_8"
+                            android:layout_weight="1"
+                            android:textAppearance="@style/TextAppearance.Momo.Caption"
+                            tools:text="目标 5000 步" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

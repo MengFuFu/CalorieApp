@@ -114,6 +114,7 @@
 
                     <!-- 圆环 + 居中文字（文字用 TextView，方便调字号和颜色） -->
                     <FrameLayout
+                        android:id="@+id/ringBlock"
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/steps_ring_size"
                         android:layout_marginTop="8dp">
@@ -159,6 +160,14 @@
                                 tools:text="目标 5000" />
                         </LinearLayout>
                     </FrameLayout>
+
+                    <!-- 周/月视图：柱状图（日视图隐藏） -->
+                    <com.mh.calorie.feature.steps.StepBarChartView
+                        android:id="@+id/barChart"
+                        android:layout_width="match_parent"
+                        android:layout_height="240dp"
+                        android:layout_marginTop="8dp"
+                        android:visibility="gone" />
 
                     <View
                         android:layout_width="match_parent"

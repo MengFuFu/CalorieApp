@@ -4,4 +4,6 @@
     <color name="steps_amber">#F2A93B</color>
     <!-- 圆环底色：比 divider 更淡，避免和进度弧抢眼 -->
     <color name="steps_ring_track">#F2F3F5</color>
+    <color name="steps_grid">#ECECEC</color>
+    <color name="steps_axis_text">#9AA0A6</color>
 </resources>

@@ -1,12 +1,16 @@
 package com.mh.calorie.feature.steps
 
 import android.Manifest
+import android.content.Intent
+import android.icu.text.DateFormat.WEEKDAY
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -25,6 +29,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.roundToInt
+import android.provider.Settings
 
 @AndroidEntryPoint
 class StepsFragment : Fragment(R.layout.fragment_steps) {
@@ -47,6 +52,12 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
     /** 数据源可用性；不可用时界面显示提示而不是 0 */
     private var availability: StepAvailability = StepAvailability.OK
 
+    /** 被永久拒绝（系统不再弹窗）后就只能引导去设置页 */
+    private var permissionPermanentlyDenied = false
+
+    /** 自动申请只做一次，避免每次进页面都弹 */
+    private var autoAsked = false
+
     /** 授权结果回来后才算真正可用，所以放在 launcher 里 refresh */
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -55,7 +66,13 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
             stepRepo.refresh()
             toast(getString(R.string.steps_refresh_done))
         } else {
-            toast(getString(R.string.steps_permission_denied))
+            // 拒绝后据 shouldShowRequestPermissionRationale 判断是否"不再询问"
+            permissionPermanentlyDenied = !shouldShowRequestPermissionRationale(
+                Manifest.permission.ACTIVITY_RECOGNITION
+            )
+            render()
+            if (permissionPermanentlyDenied) showPermissionSettingsDialog()
+            else toast(getString(R.string.steps_permission_denied))
         }
     }
 
@@ -77,7 +94,7 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
         }
         binding.btnPrevDay.setOnClickListener { shift(-1) }
         binding.btnNextDay.setOnClickListener { shift(1) }
-        binding.rowGoal.setOnClickListener { showGoalDialog() }
+        binding.rowGoal.setOnClickListener { showGoalSheet() }
         binding.rowExplain.setOnClickListener { showExplainDialog() }
         binding.rowPermission.setOnClickListener { requestPermission() }
 
@@ -106,11 +123,33 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
             }
         }
 
+        // 目标弹窗回传结果：弹窗只负责收集输入，写库留在这里
+        parentFragmentManager.setFragmentResultListener(
+            StepsGoalSheet.REQUEST_KEY,
+            viewLifecycleOwner
+        ) { _, bundle ->
+            val value = bundle.getInt(StepsGoalSheet.RESULT_GOAL, 0)
+            if (value > 0) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    stepRepo.setGoal(value)
+                    toast(getString(R.string.steps_goal_dialog_done, value))
+                }
+            }
+        }
+
         // 跨天：前台探针发现日期变化 → 通知仓储把今天清零 → 窗口跟着滚到新的一天
         startDateChangeTicker { newDate ->
             anchor = newDate
             stepRepo.onDateRolledOver()
             render()
+        }
+
+        // 首次进入自动申请：满足"主动弹窗"，同时避免反复打扰
+        if (!autoAsked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            !hasPermission() && stepRepo.hasStepSensor()
+        ) {
+            autoAsked = true
+            showPermissionRationale()
         }
     }
 
@@ -126,6 +165,14 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
 
     // ------------------------------------------------------------ 渲染
 
+    /** 一根柱：标签 + 该桶包含的日期 + 该桶总步数 */
+    private data class Bucket(
+        val label: String,
+        val days: List<LocalDate>,
+        val value: Int
+    )
+
+
     private fun render() {
         if (_binding == null) return
 
@@ -135,12 +182,18 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
         val distance = inWindow.sumOf { it.distanceKm.toDouble() }
         val kcal = inWindow.sumOf { it.kcal.toDouble() }
 
-        // 日视图：今天的目标就是 goal；周/月视图：按「每天都要达标」折算成总目标
-        val target = when (range) {
-            Range.DAY -> goal.toFloat()
-            Range.WEEK, Range.MONTH -> goal.toFloat() * days.size
+        // 日视图用圆环，周/月视图用柱状图（设计稿里周/月没有环，总量在底部三个数里）
+        val showChart = range != Range.DAY
+        binding.ringBlock.isVisible = !showChart
+        binding.barChart.isVisible = showChart
+
+        if (showChart) {
+            binding.barChart.setBars(buckets(inWindow).map { it.label to it.value })
+        } else {
+            // 日视图：目标就是 goal，进度进环
+            val target = goal.toFloat()
+            binding.ring.setProgress(if (target <= 0f) 0f else totalSteps / target)
         }
-        binding.ring.setProgress(if (target <= 0f) 0f else totalSteps / target)
 
         // 读不到传感器时不要显示 0，否则和「今天真没走」分不开
         if (availability == StepAvailability.OK) {
@@ -150,33 +203,104 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
             binding.tvSteps.text = "--"
             binding.tvGoal.text = availabilityHint()
         }
+
         binding.tvDistance.text = String.format(Locale.US, "%.1f", distance)
         binding.tvKcal.text = kcal.roundToInt().toString()
-        binding.tvRange.text = rangeLabel(days.first(), days.last())
+        binding.tvRange.text = rangeLabel()
 
         binding.tvGoalRow.text = getString(R.string.steps_daily_goal_value, goal)
-        binding.tvPermissionRow.text =
-            if (hasPermission() || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) ""
-            else getString(R.string.steps_permission_value)
+        binding.tvPermissionRow.text = when {
+            hasPermission() -> getString(R.string.steps_permission_granted)   // 已开启
+            permissionPermanentlyDenied -> getString(R.string.steps_permission_go_settings) // 去设置
+            else -> getString(R.string.steps_permission_value)                // 去开启
+        }
 
         // 明天以后没有数据，按钮置灰（点也没用，避免越翻越空）
         binding.btnNextDay.isEnabled = anchor.isBefore(LocalDate.now())
         binding.btnNextDay.alpha = if (binding.btnNextDay.isEnabled) 1f else 0.3f
     }
 
-    /** 当前窗口包含的日期（升序），跨天算清楚才不会漏掉边界那天 */
-    private fun windowDays(): List<LocalDate> {
-        val span = when (range) {
-            Range.DAY -> 0L
-            Range.WEEK -> 6L
-            Range.MONTH -> 29L
+    /**
+     * 把窗口内的日数据聚合成柱子。
+     *
+     * 日：1 根（anchor 当天，虽不用柱状图但保持一致）
+     * 周：7 根，一天一根，标签用星期；最后一根若是今天显示「今日」
+     * 月：按周分桶（1 号起每 7 天一刀，最后不足 7 天也留一根），标签用桶起始日
+     */
+    private fun buckets(inWindow: List<StepCount>): List<Bucket> {
+        val byDate = inWindow.associateBy { it.date }
+        fun valueOf(dates: List<LocalDate>): Int = dates.sumOf { byDate[it]?.steps ?: 0 }
+
+        return when (range) {
+            Range.DAY -> {
+                val day = anchor.coerceAtMost(LocalDate.now())
+                listOf(Bucket(WEEKDAY.format(day), listOf(day), valueOf(listOf(day))))
+            }
+
+            Range.WEEK -> weekDays().map { day ->
+                Bucket(weekdayLabel(day), listOf(day), valueOf(listOf(day)))
+            }
+
+            Range.MONTH -> monthWeeks().map { week ->
+                Bucket(MONTH_DAY_NUM.format(week.first()), week, valueOf(week))
+            }
         }
+    }
+
+    /** 当前窗口包含的日期（升序），跨天算清楚才不会漏掉边界那天 */
+    private fun windowDays(): List<LocalDate> = when (range) {
+        Range.DAY -> listOf(anchor.coerceAtMost(LocalDate.now()))
+        Range.WEEK -> weekDays()
+        Range.MONTH -> monthDays()
+    }
+
+    /** 周视图：截止到 anchor 的 7 天（anchor 不超过今天） */
+    private fun weekDays(): List<LocalDate> {
         val end = anchor.coerceAtMost(LocalDate.now())
-        val start = end.minusDays(span)
-        return generateSequence(start) { it.plusDays(1) }
-            .takeWhile { !it.isAfter(end) }
+        return (6 downTo 0).map { end.minusDays(it.toLong()) }
+    }
+
+    /** 月视图：anchor 所在自然月的全部日期 */
+    private fun monthDays(): List<LocalDate> {
+        val first = anchor.withDayOfMonth(1)
+        return generateSequence(first) { it.plusDays(1) }
+            .takeWhile { it.monthValue == first.monthValue && it.year == first.year }
             .toList()
     }
+
+    /** 月视图的分桶：从 1 号开始每 7 天一组，最后一组可能不满 7 天 */
+    private fun monthWeeks(): List<List<LocalDate>> {
+        val days = monthDays()
+        return days.chunked(WEEK_BUCKET_DAYS)
+    }
+
+    /** 周视图标签：今天显示「今日」，其余显示「周一/周二…」 */
+    private fun weekdayLabel(date: LocalDate): String =
+        if (date == LocalDate.now()) getString(R.string.steps_week_day_today)
+        else WEEKDAY.format(date)
+
+    private fun rangeLabel(): String = when (range) {
+        Range.DAY -> MONTH_DAY.format(anchor.coerceAtMost(LocalDate.now()))
+        Range.WEEK -> {
+            val week = weekDays()
+            "${MONTH_DAY.format(week.first())}-${MONTH_DAY.format(week.last())}"
+        }
+
+        Range.MONTH -> "${anchor.year}年${anchor.monthValue}月"
+    }
+
+    private fun shift(direction: Int) {
+        val today = LocalDate.now()
+        val next = when (range) {
+            Range.DAY -> anchor.plusDays(direction.toLong())
+            Range.WEEK -> anchor.plusWeeks(direction.toLong())
+            Range.MONTH -> anchor.plusMonths(direction.toLong())
+        }
+        // 不允许翻到未来：翻过头就停在今天
+        anchor = next.coerceAtMost(today)
+        render()
+    }
+
 
     private fun rangeLabel(start: LocalDate, end: LocalDate): String = when (range) {
         Range.DAY -> MONTH_DAY.format(end)
@@ -184,54 +308,27 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
         Range.MONTH -> "${end.year}年${end.monthValue}月"
     }
 
-    private fun shift(direction: Int) {
-        val step = when (range) {
-            Range.DAY -> 1L
-            Range.WEEK -> 7L
-            Range.MONTH -> 30L
-        }
-        val next = anchor.plusDays(step * direction)
-        // 不允许翻到未来：翻过头就停在今天
-        anchor = if (next.isAfter(LocalDate.now())) LocalDate.now() else next
-        render()
-    }
-
     // ------------------------------------------------------------ 交互
 
-    private fun showGoalDialog() {
-        val options = intArrayOf(3000, 5000, 8000, 10000)
-        val checked = options.indexOfFirst { it == goal }.coerceAtLeast(0)
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.steps_goal_dialog_title)
-            .setSingleChoiceItems(
-                options.map { getString(R.string.steps_daily_goal_value, it) }.toTypedArray(),
-                checked
-            ) { dialog, which ->
-                viewLifecycleOwner.lifecycleScope.launch {
-                    stepRepo.setGoal(options[which])
-                    toast(getString(R.string.steps_goal_dialog_done, options[which]))
-                }
-                dialog.dismiss()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+    private fun showGoalSheet() {
+        StepsGoalSheet.newInstance(goal).show(parentFragmentManager, StepsGoalSheet.TAG)
     }
 
     private fun showExplainDialog() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.steps_explain_dialog_title)
             .setMessage(R.string.steps_explain_dialog_body)
-            .setPositiveButton(R.string.steps_refetch) { _, _ ->
+            .setPositiveButton(R.string.steps_explain_value) { _, _ ->   // ← 只改这一行的字符串 id
                 stepRepo.recalibrate()
                 Toast.makeText(requireContext(), R.string.steps_recalibrated, Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
-
     private fun requestPermission() {
+        // Android 10 以下不需要该权限
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            toast(getString(R.string.steps_no_sensor))
+            stepRepo.refresh()
             return
         }
         if (hasPermission()) {
@@ -243,7 +340,38 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
             toast(getString(R.string.steps_no_sensor))
             return
         }
-        permissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+        if(permissionPermanentlyDenied) showPermissionSettingsDialog() else showPermissionRationale()
+    }
+
+    /** 先解释再申请：系统弹窗只出现一次机会时，用户更可能点"允许" */
+    private fun showPermissionRationale() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.steps_permission_rationale_title)
+            .setMessage(R.string.steps_permission_rationale_body)
+            .setPositiveButton(R.string.steps_permission_allow) { _, _ ->
+                permissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showPermissionSettingsDialog() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.steps_permission_settings_title)
+            .setMessage(R.string.steps_permission_settings_body)
+            .setPositiveButton(R.string.steps_permission_go_settings) { _, _ -> openAppSettings() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** 跳到本应用的系统设置页（唯一能重新打开"不再询问"权限的入口） */
+    private fun openAppSettings() {
+        startActivity(
+            Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", requireContext().packageName, null)
+            )
+        )
     }
 
     private fun hasPermission(): Boolean =
@@ -267,8 +395,15 @@ class StepsFragment : Fragment(R.layout.fragment_steps) {
 
     private companion object {
         const val DEFAULT_GOAL = 5000
-        /** 一次取够 30 天，日/周/月三种视图都够用，翻月不用重新订阅 */
-        const val RECENT_DAYS = 60
+
+        /** 一次取够 400 天：月视图可以往回翻 13 个月，翻页不用重新订阅 */
+        const val RECENT_DAYS = 400
+
+        /** 月视图每桶 7 天 */
+        const val WEEK_BUCKET_DAYS = 7
+
         val MONTH_DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("M月d日", Locale.CHINA)
+        val MONTH_DAY_NUM: DateTimeFormatter = DateTimeFormatter.ofPattern("M/d", Locale.CHINA)
+        val WEEKDAY: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE", Locale.CHINA)
     }
 }

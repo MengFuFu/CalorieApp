@@ -230,17 +230,16 @@ class SensorStepRepositoryImpl @Inject constructor(
             .filterNot { it.date == today } + todays
     }
 
-    /**
-     * 演示数据：前 6 天给点历史，周/月视图才有东西可看。
-     * 真机上这些数据以后由 Room 提供（第 5 项会换成真实持久化）。
-     */
+    /** 演示数据：造 60 天，日/周/月三个视图都有东西可看 */
     private fun seedHistory(): List<StepCount> {
         val today = LocalDate.now()
-        val demo = listOf(4210, 5860, 3120, 7880, 4550, 6900)
-        val past = demo.mapIndexed { index, steps ->
-            StepMetrics.of(today.minusDays((demo.size - index).toLong()), steps)
+        val list = mutableListOf<StepCount>()
+        for (dayOffset in 59 downTo 0) {
+            val date = today.minusDays(dayOffset.toLong())
+            val step = (1000..9000).random()
+            list.add(StepMetrics.of(date, step))
         }
-        return past + StepMetrics.of(today, 0)
+        return list
     }
 
     private fun needsPermission(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q

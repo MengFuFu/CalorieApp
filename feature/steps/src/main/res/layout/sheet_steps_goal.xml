@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet_white"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/space_16">
+
+    <!-- 标题行：关闭按钮用 core:ui 的 ic_close -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/space_16"
+        android:paddingTop="@dimen/space_12">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_gravity="center_horizontal"
+            android:gravity="center"
+            android:text="@string/steps_goal_sheet_title"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/btnClose"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="end|center_vertical"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_close"
+            android:padding="@dimen/space_6"
+            android:src="@drawable/ic_close"
+            app:tint="@color/text_tertiary" />
+    </FrameLayout>
+
+    <!-- 大数字 + 下划线 + 单位 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_20"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Momo.NumberHuge"
+            android:textColor="@color/text_primary"
+            tools:text="5000" />
+
+        <!-- 固定 200dp：位数再多也不会把版面撑开 -->
+        <View
+            android:layout_width="200dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="@dimen/space_6"
+            android:background="@drawable/bg_steps_underline" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_6"
+            android:text="@string/steps_goal_sheet_unit"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- 键盘：1-9 → 00 / 0 / 删除 -->
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:columnCount="3"
+        android:paddingHorizontal="@dimen/space_12">
+
+        <TextView
+            android:id="@+id/key1"
+            style="@style/Widget.Momo.KeypadKey"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_columnWeight="1"
+            android:text="1" />
+
+        <TextView
+            android:id="@+id/key2"
+            style="@style/Widget.Momo.KeypadKey"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_columnWeight="1"
+            android:text="2" />
+
+        <TextView
+            android:id="@+id/key3"
+            style="@style/Widget.Momo.KeypadKey"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_columnWeight="1"
+            android:text="3" />
+
+        <TextView
+            android:id="@+id/key4"
+            style="@style/Widget.Momo.KeypadKey"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_columnWeight="1"
+            android:text="4" />
+
+        <TextView
+            android:id="@+id/key5"
+            style="@style/Widget.Momo.KeypadKey"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_columnWeight="1"
+            android:text="5" />
+
+        <TextView
+            android:id="@+id/key6"
+            style="@style/Widget.Momo.KeypadKey"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_columnWeight="1"
+            android:text="6" />
+
+        <TextView
+            android:id="@+id/key7"
+            style="@style/Widget.Momo.KeypadKey"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_columnWeight="1"
+            android:text="7" />
+
+        <TextView
+            android:id="@+id/key8"
+            style="@style/Widget.Momo.KeypadKey"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_columnWeight="1"
+            android:text="8" />
+
+        <TextView
+            android:id="@+id/key9"
+            style="@style/Widget.Momo.KeypadKey"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_columnWeight="1"
+            android:text="9" />
+
+        <TextView
+            android:id="@+id/key00"
+            style="@style/Widget.Momo.KeypadKey"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_columnWeight="1"
+            android:text="00" />
+
+        <TextView
+            android:id="@+id/key0"
+            style="@style/Widget.Momo.KeypadKey"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_columnWeight="1"
+            android:text="0" />
+
+        <!-- 删除键：用 ⌫ 字形，省一个新矢量；想换图标就把 record 的 ic_backspace 复制进本模块 -->
+        <TextView
+            android:id="@+id/keyDel"
+            style="@style/Widget.Momo.KeypadKey"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_columnWeight="1"
+            android:contentDescription="@string/steps_goal_sheet_unit"
+            android:text="⌫"
+            android:textSize="20sp" />
+    </GridLayout>
+
+    <Button
+        android:id="@+id/btnSave"
+        style="@style/Widget.Momo.Button.Pill.Filled"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginHorizontal="@dimen/space_24"
+        android:layout_marginTop="@dimen/space_16"
+        android:text="@string/action_save"
+        android:textSize="16sp" />
+</LinearLayout>

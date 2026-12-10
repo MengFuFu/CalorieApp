@@ -32,4 +32,20 @@
     <string name="steps_permission_denied">未授予运动识别权限，读不到步数</string>
     <string name="steps_permission_hint">请在系统设置里允许「健身运动」权限</string>
     <string name="steps_recalibrated">已重新校准，今天从 0 步重新计算</string>
+    <!-- 目标输入弹窗 -->
+    <string name="steps_goal_sheet_title">每日步数目标</string>
+    <string name="steps_goal_sheet_unit">步</string>
+    <string name="steps_goal_sheet_range">可设置 %1$d ~ %2$d 步</string>
+    <string name="steps_goal_sheet_invalid">请输入 %1$d ~ %2$d 之间的步数</string>
+
+    <!-- 周视图最后一列 -->
+    <string name="steps_week_day_today">今日</string>
+
+    <string name="steps_permission_rationale_title">允许读取步数</string>
+    <string name="steps_permission_rationale_body">需要运动与健身权限才能读取手机传感器记录的步数，数据只保存在本机。</string>
+    <string name="steps_permission_allow">允许</string>
+    <string name="steps_permission_settings_title">权限被拒绝</string>
+    <string name="steps_permission_settings_body">系统已不再弹出权限框。请到 设置 → 应用 → 本应用 → 权限 中打开 运动与健身 ，再回到本页。</string>
+    <string name="steps_permission_go_settings">去设置</string>
+    <string name="steps_permission_granted">已开启</string>
 </resources>
