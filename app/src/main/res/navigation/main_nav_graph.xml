@@ -156,4 +156,18 @@
             android:defaultValue="0" />
         <deepLink app:uri="momo://stats/life-food/{life_detail_date}/{life_index}" />
     </fragment>
+
+    <fragment
+        android:id="@+id/habitFragment"
+        android:name="com.mh.calorie.feature.habit.HabitFragment"
+        android:label="@string/habit_home">
+        <deepLink app:uri="momo://habit/home" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/habitAddFragment"
+        android:name="com.mh.calorie.feature.habit.HabitAddFragment"
+        android:label="@string/habit_add_title">
+        <deepLink app:uri="momo://habit/add" />
+    </fragment>
 </navigation>

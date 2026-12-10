@@ -5,6 +5,7 @@ import com.mh.calorie.core.data.body.BodyMeasurementRepositoryImpl
 import com.mh.calorie.core.data.fasting.FastingRepositoryImpl
 import com.mh.calorie.core.data.food.CustomFoodRepositoryImpl
 import com.mh.calorie.core.data.food.FoodLogRepositoryImpl
+import com.mh.calorie.core.data.habit.InMemoryHabitRepositoryImpl
 import com.mh.calorie.core.data.profile.InMemoryUserProfileRepository
 import com.mh.calorie.core.data.sport.CustomSportRepositoryImpl
 import com.mh.calorie.core.data.sport.SportRecordRepositoryImpl
@@ -18,6 +19,7 @@ import com.mh.calorie.core.domain.repository.CustomFoodRepository
 import com.mh.calorie.core.domain.repository.CustomSportRepository
 import com.mh.calorie.core.domain.repository.FastingRepository
 import com.mh.calorie.core.domain.repository.FoodLogRepository
+import com.mh.calorie.core.domain.repository.HabitRepository
 import com.mh.calorie.core.domain.repository.SportRecordRepository
 import com.mh.calorie.core.domain.repository.StepRepository
 import com.mh.calorie.core.domain.repository.TargetRepository
@@ -86,4 +88,9 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindStepRepository(impl: SensorStepRepositoryImpl): StepRepository
+
+
+    @Binds
+    @Singleton
+    abstract fun bindHabitRepository(impl: InMemoryHabitRepositoryImpl): HabitRepository
 }

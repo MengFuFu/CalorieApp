@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habit_title">健康习惯</string>
+    <string name="habit_edit">编辑</string>
+    <string name="habit_done">完成</string>
+    <string name="habit_streak">已坚持 %1$d 天</string>
+    <string name="habit_streak_auto">连续 %1$d 天（自动）</string>
+    <string name="habit_add_row">添加新习惯</string>
+    <string name="habit_add_title">添加习惯</string>
+    <string name="habit_create">创建</string>
+    <string name="habit_added">已添加</string>
+    <string name="habit_add">添加</string>
+    <string name="habit_cat_diet">饮食</string>
+    <string name="habit_cat_sport">运动</string>
+    <string name="habit_cat_water">喝水</string>
+    <string name="habit_cat_sleep">睡眠</string>
+    <string name="habit_cat_other">其他</string>
+    <string name="habit_remove">移除</string>
+    <string name="habit_updated">%1$s 更新</string>
+    <string name="habit_home">健康习惯</string>
+    <string name="habit_back">返回</string>
+</resources>

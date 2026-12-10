@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
@@ -24,6 +25,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.mh.calorie.core.domain.repository.FastingRepository
 import com.mh.calorie.core.domain.repository.FoodLogRepository
+import com.mh.calorie.core.domain.repository.HabitRepository
 import com.mh.calorie.core.domain.repository.StepRepository
 import com.mh.calorie.core.domain.repository.WaterRepository
 import com.mh.calorie.core.model.FastingSession
@@ -34,6 +36,7 @@ import com.mh.calorie.core.model.StepAvailability
 import com.mh.calorie.core.model.StepCount
 import com.mh.calorie.core.model.WaterRecord
 import com.mh.calorie.core.model.activeSession
+import com.mh.calorie.core.model.habit.Habit
 import com.mh.calorie.core.model.netOn
 import com.mh.calorie.core.model.ofDate
 import com.mh.calorie.core.ui.time.startDateChangeTicker
@@ -42,6 +45,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 @AndroidEntryPoint
 class HomeFragment : Fragment(R.layout.fragment_home) {
@@ -86,6 +90,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
+
+    @Inject
+    lateinit var habitRepo: HabitRepository
+
+    private var habits: List<Habit> = emptyList()
+
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -179,6 +189,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         startDateChangeTicker { newDate ->
             stepRepo.onDateRolledOver()
             render()
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                habitRepo.observeHabits().collect { habits = it; renderHabitCard() }
+            }
         }
     }
 
@@ -317,6 +333,23 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 binding.tvSteps.text = getString(R.string.home_steps_unavailable)
                 binding.tvStepsGoal.text = getString(R.string.home_steps_permission)
             }
+        }
+    }
+
+    private fun renderHabitCard() {
+        val today = LocalDate.now()
+        val done = habits.count { it.checkedOn(today) }
+        val lastDate = habits.flatMap { it.dates }.maxOrNull()
+        binding.tvHabitProgress.text = "$done/${habits.size}"
+        binding.tvHabitUpdated.isVisible = lastDate != null
+        if (lastDate != null) {
+            binding.tvHabitUpdated.text = getString(
+                R.string.habit_updated,
+                lastDate.format(DateTimeFormatter.ofPattern("M/d", Locale.CHINA))
+            )
+        }
+        binding.cardHabit.setOnClickListener {
+            findNavController().navigate(Uri.parse(MomoRoute.HABIT_HOME))
         }
     }
 

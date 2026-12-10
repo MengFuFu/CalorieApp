@@ -59,4 +59,11 @@ object MomoRoute {
     const val LIFE_FOOD_DETAIL = "momo://stats/life-food"
     /** 步数页：首页步数卡点进来 */
     const val STEPS_HOME = "momo://steps/home"
+
+    // -------------------- 习惯 ---------------
+    /** 健康习惯列表 */
+    const val HABIT_HOME = "momo://habit/home"
+
+    /** 添加习惯 */
+    const val HABIT_ADD = "momo://habit/add"
 }

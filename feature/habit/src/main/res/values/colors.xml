@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 习惯页配色：沿用 App 的品牌绿，不用参考图的蓝 -->
+    <color name="habit_icon">#2FA95C</color>
+    <color name="habit_card_start">#4FCB7A</color>
+    <color name="habit_card_end">#2FA95C</color>
+    <color name="habit_auto_start">#39C98F</color>
+    <color name="habit_auto_end">#1FA477</color>
+    <color name="habit_muted_bg">#F1F3F2</color>
+    <color name="habit_muted_text">#B0B6B3</color>
+    <color name="habit_white">#FFFFFF</color>
+</resources>
