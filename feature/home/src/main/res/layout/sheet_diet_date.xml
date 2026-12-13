@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@drawable/bg_sheet_white"
+    android:orientation="vertical"
+    android:paddingTop="16dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="40dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="@string/diet_date_title"
+            android:textAppearance="@style/TextAppearance.Momo.CardTitle" />
+
+        <TextView
+            android:id="@+id/btnClose"
+            android:layout_width="40dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            android:gravity="center"
+            android:text="✕"
+            android:textColor="@color/text_tertiary"
+            android:textSize="18sp" />
+    </FrameLayout>
+
+    <com.mh.calorie.core.designsystem.widget.WheelPickerView
+        android:id="@+id/wheelDate"
+        android:layout_width="match_parent"
+        android:layout_height="220dp"
+        android:layout_marginTop="8dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnConfirm"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_margin="16dp"
+        android:text="@string/diet_confirm"
+        android:textColor="@color/white"
+        app:backgroundTint="@color/brand_green_dark"
+        app:cornerRadius="24dp"
+        app:strokeWidth="0dp" />
+</LinearLayout>

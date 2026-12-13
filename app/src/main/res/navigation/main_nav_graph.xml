@@ -16,7 +16,6 @@
         <!-- 首页「体重」卡 / 「记体重」按钮都走这一条 -->
 
 
-
     </fragment>
 
     <fragment
@@ -66,8 +65,7 @@
         android:label="@string/page_title_stats">
 
 
-
-            <deepLink app:uri="momo://stats/home" />
+        <deepLink app:uri="momo://stats/home" />
     </fragment>
 
     <fragment
@@ -115,6 +113,18 @@
         android:id="@+id/foodLibraryFragment"
         android:name="com.mh.calorie.feature.food.FoodLibraryFragment"
         android:label="@string/food_title">
+
+        <deepLink app:uri="momo://food/library" />
+        <deepLink app:uri="momo://food/library?date={date}&amp;meal={meal}" />
+
+        <argument
+            android:name="date"
+            android:defaultValue="@null"
+            app:argType="string" />
+        <argument
+            android:name="meal"
+            android:defaultValue="@null"
+            app:argType="string" />
     </fragment>
 
     <fragment
@@ -148,12 +158,12 @@
         tools:layout="@layout/fragment_life_food_detail">
         <argument
             android:name="life_detail_date"
-            app:argType="string"
-            android:defaultValue="" />
+            android:defaultValue=""
+            app:argType="string" />
         <argument
             android:name="life_index"
-            app:argType="integer"
-            android:defaultValue="0" />
+            android:defaultValue="0"
+            app:argType="integer" />
         <deepLink app:uri="momo://stats/life-food/{life_detail_date}/{life_index}" />
     </fragment>
 

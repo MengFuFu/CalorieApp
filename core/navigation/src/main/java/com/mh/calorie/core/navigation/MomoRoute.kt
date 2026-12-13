@@ -66,4 +66,8 @@ object MomoRoute {
 
     /** 添加习惯 */
     const val HABIT_ADD = "momo://habit/add"
+
+    /** 带日期与餐次打开食物库，例如 momo://food/library?date=2026-12-13&meal=BREAKFAST */
+    fun foodLibrary(date: String, meal: String): String =
+        "$FOOD_LIBRARY?date=$date&meal=$meal"
 }

@@ -69,8 +69,17 @@ class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
 
     /** 当前餐次：底部 chip、餐次面板、新加记录都用它 */
     private var meal: MealType = MealType.BREAKFAST
+    private var date: LocalDate = LocalDate.now()
 
-    private val date: LocalDate get() = LocalDate.now()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        arguments?.getString("date")?.let { raw ->
+            runCatching { LocalDate.parse(raw) }.onSuccess { date = it }
+        }
+        arguments?.getString("meal")?.let { raw ->
+            MealType.entries.firstOrNull { it.name == raw }?.let { meal = it }
+        }
+    }
 
     private val foodAdapter = FoodItemAdapter(
         unitOf = { item -> item.unitText?.let { "/$it" } ?: category.unit },

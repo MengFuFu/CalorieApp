@@ -42,4 +42,22 @@
     <string name="home_steps_permission">需要运动权限</string>
     <string name="habit_updated">%1$s 更新</string>
     <string name="habit_home">健康习惯</string>
+    <!-- 饮食记录 -->
+    <string name="home_diet">饮食记录</string>
+    <string name="home_diet_date">%1$d月%2$d日</string>
+    <string name="home_diet_kcal">%1$.2f kcal</string>
+    <string name="home_diet_macro">碳水 %1$.1fg · 蛋白 %2$.1fg · 脂肪 %3$.1fg</string>
+    <string name="home_diet_serving">%1$d 份</string>
+    <string name="diet_meal_breakfast">早餐</string>
+    <string name="diet_meal_lunch">午餐</string>
+    <string name="diet_meal_dinner">晚餐</string>
+    <string name="diet_meal_snack">加餐</string>
+    <string name="diet_date_title">设置日期</string>
+    <string name="diet_confirm">确定</string>
+    <string name="diet_kcal_unit">kcal/100g</string>
+    <string name="diet_kcal_per_unit">kcal/%1$s</string>
+    <string name="diet_macro_carb">碳水</string>
+    <string name="diet_macro_protein">蛋白质</string>
+    <string name="diet_macro_fat">脂肪</string>
+    <string name="diet_gram">%1$.2fg</string>
 </resources>

@@ -5,6 +5,7 @@ import android.net.Uri
 import com.mh.calorie.core.navigation.MomoRoute
 import android.os.Bundle
 import android.view.View
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -30,6 +31,7 @@ import com.mh.calorie.core.domain.repository.StepRepository
 import com.mh.calorie.core.domain.repository.WaterRepository
 import com.mh.calorie.core.model.FastingSession
 import com.mh.calorie.core.model.FoodLog
+import com.mh.calorie.core.model.MealType
 import com.mh.calorie.core.model.SportRecord
 import com.mh.calorie.core.model.NutritionTarget
 import com.mh.calorie.core.model.StepAvailability
@@ -40,12 +42,17 @@ import com.mh.calorie.core.model.habit.Habit
 import com.mh.calorie.core.model.netOn
 import com.mh.calorie.core.model.ofDate
 import com.mh.calorie.core.ui.time.startDateChangeTicker
+import com.mh.calorie.feature.home.databinding.ItemDietFoodRowBinding
+import com.mh.calorie.feature.home.databinding.ItemDietMealRowBinding
+import com.mh.calorie.feature.home.diet.DietDateSheet
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import kotlin.math.exp
+import kotlin.math.log
 
 @AndroidEntryPoint
 class HomeFragment : Fragment(R.layout.fragment_home) {
@@ -53,11 +60,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     @Inject
     lateinit var foodRepo: FoodLogRepository
     private var allLogs: List<FoodLog> = emptyList()
+
     @Inject
     lateinit var sportRepo: SportRecordRepository
     private var allSports: List<SportRecord> = emptyList()
+
     @Inject
     lateinit var targetRepo: TargetRepository
+
     @Inject
     lateinit var fastingRepo: FastingRepository
 
@@ -95,6 +105,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     lateinit var habitRepo: HabitRepository
 
     private var habits: List<Habit> = emptyList()
+
+    /** 饮食记录 */
+
+    // 饮食卡当前查看的日期；点日期胶囊可切
+    private var dietDate: LocalDate = LocalDate.now()
+    // 被用户手动收起的餐次；不在集合里 = 展开（默认展开）
+    private var dietMealCollapsed = mutableSetOf<MealType>()
 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -154,7 +171,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 waterRepo.observeGoalMl().collect { goal ->
-                    waterGoalMl = if(goal > 0) goal else DEFAULT_WATER_GOAL_ML
+                    waterGoalMl = if (goal > 0) goal else DEFAULT_WATER_GOAL_ML
                     renderWaterCard()
                 }
             }
@@ -187,6 +204,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         // 跨天：首页三张卡（步数、喝水、食物）都按"今天"取数，日期一换就整页重绘
         startDateChangeTicker { newDate ->
+            dietDate = newDate
             stepRepo.onDateRolledOver()
             render()
         }
@@ -194,6 +212,23 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 habitRepo.observeHabits().collect { habits = it; renderHabitCard() }
+            }
+        }
+
+        // 饮食记录
+        binding.groupDietDate.setOnClickListener {
+            DietDateSheet.newInstance(dietDate)
+                .show(childFragmentManager, "diet_date")
+        }
+
+        childFragmentManager.setFragmentResultListener(
+            DietDateSheet.REQUEST_KEY, viewLifecycleOwner
+        ) { _, bundle ->
+            bundle.getString(DietDateSheet.RESULT_DATE)?.let { raw ->
+                runCatching { LocalDate.parse(raw) }.onSuccess {
+                    dietDate = it
+                    render()
+                }
             }
         }
     }
@@ -215,10 +250,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     // ---------------------------------------------------------------- 渲染
 
     private fun render() {
-        val today = LocalDate.now()
 
         // 当日食物：热量 + 三大宏量都在 FoodLog 里按份数算好了
-        val logs = allLogs.ofDate(today)
+        val logs = allLogs.ofDate(dietDate)
         val intake = logs.sumOf { it.kcal.toDouble() }.toFloat()
         val carb = logs.sumOf { it.carbGram.toDouble() }.toFloat()
         val protein = logs.sumOf { it.proteinGram.toDouble() }.toFloat()
@@ -226,7 +260,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         // 当日运动消耗
         val burned = allSports
-            .filter { it.date == today }
+            .filter { it.date == dietDate }
             .sumOf { it.kcal.toDouble() }
             .toFloat()
 
@@ -243,12 +277,19 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.arcGauge.setProgress(if (budget <= 0f) 0f else intake / budget)
 
         // 三条宏量
-        renderMacro(binding, carb, target.carbG,
-            binding.pbCarb::setProgress, binding.tvCarbValue::setText)
-        renderMacro(binding, protein, target.proteinG,
-            binding.pbProtein::setProgress, binding.tvProteinValue::setText)
-        renderMacro(binding, fat, target.fatG,
-            binding.pbFat::setProgress, binding.tvFatValue::setText)
+        renderMacro(
+            binding, carb, target.carbG,
+            binding.pbCarb::setProgress, binding.tvCarbValue::setText
+        )
+        renderMacro(
+            binding, protein, target.proteinG,
+            binding.pbProtein::setProgress, binding.tvProteinValue::setText
+        )
+        renderMacro(
+            binding, fat, target.fatG,
+            binding.pbFat::setProgress, binding.tvFatValue::setText
+        )
+        renderDietCard(logs)
     }
 
     /** 一条宏量：数值文案 + 进度条百分比 */
@@ -325,10 +366,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 binding.tvSteps.text = getString(R.string.home_steps_value, steps)
                 binding.tvStepsGoal.text = getString(R.string.home_steps_goal, stepGoal)
             }
+
             StepAvailability.NO_SENSOR -> {
                 binding.tvSteps.text = getString(R.string.home_steps_unavailable)
                 binding.tvStepsGoal.text = getString(R.string.home_steps_no_sensor)
             }
+
             StepAvailability.PERMISSION_REQUIRED -> {
                 binding.tvSteps.text = getString(R.string.home_steps_unavailable)
                 binding.tvStepsGoal.text = getString(R.string.home_steps_permission)
@@ -353,8 +396,90 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
     }
 
+    private fun renderDietCard(logs: List<FoodLog>) {
+        binding.tvDietDate.text = getString(
+            R.string.home_diet_date, dietDate.monthValue, dietDate.dayOfMonth
+        )
+        val total = logs.sumOf { it.kcal.toDouble() }.toFloat()
+        binding.tvDietTotalKcal.text = getString(R.string.home_diet_kcal, total)
+
+        binding.llDietRows.removeAllViews()
+        MealType.entries.forEach { meal ->
+            val row = ItemDietMealRowBinding.inflate(
+                layoutInflater, binding.llDietRows, false
+            )
+            row.root.layoutParams = (row.root.layoutParams as LinearLayout.LayoutParams).apply {
+                bottomMargin = (8 * resources.displayMetrics.density).toInt()
+            }
+            val mealLogs = logs.filter { it.meal == meal }
+            val mealTotal = mealLogs.sumOf { it.kcal.toDouble() }.toFloat()
+
+            row.tvMealEmoji.text = meal.emoji()
+            row.tvMealName.text = meal.label()
+            row.tvMealKcal.text = getString(R.string.home_diet_kcal, mealTotal)
+
+            // 默认展开；点餐次行收起/展开
+            val collapsed = meal in dietMealCollapsed
+            row.llFoods.isVisible = !collapsed && mealLogs.isNotEmpty()
+            row.rowMeal.setOnClickListener {
+                if (collapsed) dietMealCollapsed.remove(meal)
+                else dietMealCollapsed.add(meal)
+                renderDietCard(logs)
+            }
+
+            // 加号 → 食物库（带日期 + 餐次）
+            row.btnMealAdd.setOnClickListener {
+                findNavController().navigate(
+                    Uri.parse(MomoRoute.foodLibrary(dietDate.toString(), meal.name))
+                )
+            }
+
+            // 食物明细
+            mealLogs.forEach { log ->
+                val item = ItemDietFoodRowBinding.inflate(
+                    layoutInflater, row.llFoods, false
+                )
+                item.tvFoodName.text = log.name
+
+                // 食物库存的是「一份」的基准值；能换算成 100g 就按设计稿显示 kcal/100g
+                val per100 = log.unit == "g" && log.baseQty > 0f
+                val factor = if (per100) 100f / log.baseQty else 1f
+                val kcalText = (log.baseKcal * factor).roundToInt().toString()
+
+                item.tvFoodKcalNumber.text = kcalText
+                item.tvFoodKcalUnit.text = if (per100) {
+                    getString(R.string.diet_kcal_unit)
+                } else {
+                    getString(R.string.diet_kcal_per_unit, log.unit)
+                }
+                item.tvFoodCarb.text = getString(R.string.diet_gram, log.baseCarb * factor)
+                item.tvFoodProtein.text = getString(R.string.diet_gram, log.baseProtein * factor)
+                item.tvFoodFat.text = getString(R.string.diet_gram, log.baseFat * factor)
+
+                row.llFoods.addView(item.root)
+            }
+            binding.llDietRows.addView(row.root)
+        }
+    }
+
+    private fun MealType.emoji(): String = when (this) {
+        MealType.BREAKFAST -> "🍳"
+        MealType.LUNCH -> "🍕"
+        MealType.DINNER -> "🍲"
+        MealType.SNACK -> "🍎"
+    }
+
+    private fun MealType.label(): String = getString(
+        when (this) {
+            MealType.BREAKFAST -> R.string.diet_meal_breakfast
+            MealType.LUNCH -> R.string.diet_meal_lunch
+            MealType.DINNER -> R.string.diet_meal_dinner
+            MealType.SNACK -> R.string.diet_meal_snack
+        }
+    )
+
     private fun ensureTicker() {
-        if(fastingTicker?.isActive == true) return
+        if (fastingTicker?.isActive == true) return
         fastingTicker = viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
