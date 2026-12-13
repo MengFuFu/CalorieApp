@@ -34,10 +34,11 @@ class HabitAdapter(
 
         fun bind(habit: Habit) {
             val context = binding.root.context
+            val checked = habit.checkedOn(today)
 
-            // 自动型卡片用更深一档的渐变，视觉上区分"系统自动完成"
+            // 只有"每日打卡"是绿卡，其余统一蓝卡
             binding.root.setBackgroundResource(
-                if (habit.auto) R.drawable.bg_habit_card_auto else R.drawable.bg_habit_card
+                if (habit.auto) R.drawable.bg_habit_card_auto else R.drawable.bg_habit_card_blue
             )
 
             binding.tvName.text = habit.name
@@ -47,15 +48,34 @@ class HabitAdapter(
                 context.getString(R.string.habit_streak, habit.streak(today))
             }
 
-            // 未打卡时把圆环和文字压暗，避免"看着像已打卡"
-            val checked = habit.checkedOn(today)
-            binding.tvCheck.alpha = if (checked) 1f else 0.45f
-            binding.tvStreak.alpha = if (checked) 1f else 0.8f
+            // 已打卡：白色实心圆 + 与卡片同色的勾；未打卡：透明描边圆 + 白勾
+            val accent = context.getColor(
+                if(habit.auto) R.color.habit_card_end else R.color.habit_blue_end
+            )
+            if (checked) {
+                binding.checkCircle.setBackgroundResource(R.drawable.bg_habit_check_filled)
+                binding.ivCheck.imageTintList = android.content.res.ColorStateList.valueOf(accent)
+                binding.ivCheck.alpha = 1f
+                binding.tvName.alpha = 1f
+                binding.tvStreak.alpha = 1f
+                binding.tvIllustration.alpha = 0.95f
+            } else {
+                binding.checkCircle.setBackgroundResource(R.drawable.bg_habit_check)
+                binding.ivCheck.imageTintList =
+                    android.content.res.ColorStateList.valueOf(context.getColor(R.color.habit_white))
+                binding.ivCheck.alpha = 0.75f
+                binding.tvName.alpha = 0.88f
+                binding.tvStreak.alpha = 0.75f
+                binding.tvIllustration.alpha = 0.35f
+            }
+
             binding.tvIllustration.text = habit.category.emoji()
-            binding.tvIllustration.alpha = if (checked) 0.9f else 0.45f
 
             binding.root.setOnClickListener { onClick(habit) }
-            binding.root.setOnLongClickListener { onLongClick(habit); true }
+            binding.root.setOnLongClickListener {
+                onLongClick(habit)
+                true
+            }
         }
     }
 }

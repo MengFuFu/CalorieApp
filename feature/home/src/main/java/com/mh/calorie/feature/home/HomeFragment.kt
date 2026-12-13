@@ -338,9 +338,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun renderHabitCard() {
         val today = LocalDate.now()
-        val done = habits.count { it.checkedOn(today) }
+        val done = habits.count { it.checkedOn(today) } // 今天已打卡数
         val lastDate = habits.flatMap { it.dates }.maxOrNull()
-        binding.tvHabitProgress.text = "$done/${habits.size}"
+        binding.tvHabitProgress.text = "$done/${habits.size}" // 总数 = 已添加习惯数
         binding.tvHabitUpdated.isVisible = lastDate != null
         if (lastDate != null) {
             binding.tvHabitUpdated.text = getString(

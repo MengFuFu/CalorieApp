@@ -9,18 +9,21 @@
     android:paddingHorizontal="20dp"
     android:paddingVertical="18dp">
 
-    <!-- 左侧勾选圆 -->
-    <TextView
-        android:id="@+id/tvCheck"
+    <FrameLayout
+        android:id="@+id/checkCircle"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_gravity="center_vertical"
-        android:background="@drawable/bg_habit_check"
-        android:gravity="center"
-        android:text="✓"
-        android:textColor="@color/white"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        android:background="@drawable/bg_habit_check">
+
+        <ImageView
+            android:id="@+id/ivCheck"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_check" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"

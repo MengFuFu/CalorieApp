@@ -9,4 +9,6 @@
     <color name="habit_muted_bg">#F1F3F2</color>
     <color name="habit_muted_text">#B0B6B3</color>
     <color name="habit_white">#FFFFFF</color>
+    <color name="habit_blue_start">#6BBBE9</color>
+    <color name="habit_blue_end">#3E9AD4</color>
 </resources>
