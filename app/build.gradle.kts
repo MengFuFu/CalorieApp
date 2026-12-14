@@ -99,4 +99,5 @@ dependencies {
     implementation(project(":feature:fasting"))
     implementation(project(":feature:steps"))
     implementation(project(":feature:habit"))
+    implementation(project(":feature:onboarding"))
 }

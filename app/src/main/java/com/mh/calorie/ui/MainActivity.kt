@@ -62,6 +62,12 @@ class MainActivity : AppCompatActivity() {
         applyStatusBarInset()
         setupNavigation()
 
+        // 开发阶段：true = 每次启动直接进 onboarding，方便调页面
+        val onboardingDebug = true
+        if(onboardingDebug && savedInstanceState == null) {
+            navController.navigate(Uri.parse(MomoRoute.ONBOARDING))
+        }
+
         // 未登录先弹登录页；savedInstanceState != null 说明是旋转重建，别重复压栈
         lifecycleScope.launch {
             authRepo.observeCurrentUser().collect { account ->

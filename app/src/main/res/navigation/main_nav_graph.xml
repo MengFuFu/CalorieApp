@@ -180,4 +180,12 @@
         android:label="@string/habit_add_title">
         <deepLink app:uri="momo://habit/add" />
     </fragment>
+
+    <fragment
+        android:id="@+id/onboardingFragment"
+        android:name="com.mh.calorie.feature.onboarding.OnboardingFragment"
+        android:label="onboarding"
+        tools:layout="@layout/fragment_onboarding">
+        <deepLink app:uri="momo://onboarding/home" />
+    </fragment>
 </navigation>

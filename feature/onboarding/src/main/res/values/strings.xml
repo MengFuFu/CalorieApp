@@ -1,0 +1,28 @@
+<resources>
+    <string name="onboarding_start">开始</string>
+    <string name="onboarding_next">下一步</string>
+    <string name="onboarding_finish">完成</string>
+
+    <string name="onboarding_welcome_title">嗨～你好呀！</string>
+    <string name="onboarding_welcome_sub">接下来 momo 将问你几个问题，开启你的专属体态计划！</string>
+
+    <string name="onboarding_goal_title">你的目标</string>
+    <string name="onboarding_goal_hint">选择你的专属目标，让每一步努力都精准踩在理想的节奏上～</string>
+
+    <string name="onboarding_motivation_title">你的动力</string>
+    <string name="onboarding_motivation_hint">是什么让你想改变？给自己一个坚持的动力。</string>
+
+    <string name="onboarding_sex_title">你的性别</string>
+    <string name="onboarding_sex_hint">性别会影响基础代谢的计算，选一个更贴近你的。</string>
+
+    <string name="onboarding_age_hint">结合年龄评估代谢和营养需要，为每个年龄段的小伙伴量身打造超适配的健康方案！</string>
+    <string name="onboarding_height_hint">依据身高测算身体质量指数(BMI)，初步判定体型，让食谱定制更贴合需求～</string>
+    <string name="onboarding_weight_hint">把现在的体重记下来，定好管理小起点，后续减重增重才更对你胃口呀！</string>
+    <string name="onboarding_target_hint">设定一个你愿意坚持的目标体重，momo 会按周期帮你拆解节奏。</string>
+    <string name="onboarding_period_hint">单次计划支持 7-90 天，如果达到目标需要更久，可在本周期结束后重新评估并开启下一轮哦～</string>
+    <string name="onboarding_period_summary">每周平均变化 %1$s kg，预计 %2$d 天达到理想体重</string>
+
+    <string name="onboarding_done_title">已为你生成「专属健康档案」</string>
+    <string name="onboarding_done_hint">接下来定一个小目标，开始你的蜕变吧</string>
+    <string name="onboarding_bmi_tip">BMI 只是初筛指标，配合围度与体脂一起看更准。</string>
+</resources>
