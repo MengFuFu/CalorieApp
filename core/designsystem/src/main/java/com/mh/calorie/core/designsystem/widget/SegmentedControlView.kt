@@ -28,6 +28,10 @@ class SegmentedControlView @JvmOverloads constructor(
     /** 只在用户点击时回调，程序调用 select() 不触发，避免切范围时回调套回调 */
     var onSelected: ((Int) -> Unit)? = null
 
+    /** 允许页面覆盖选中态样式；默认值 = 原有白底胶囊 */
+    var selectedBgRes: Int = R.drawable.bg_segment_selected
+    var selectedTextColor: Int = R.color.text_primary
+
     private val pad = (3f * resources.displayMetrics.density).toInt()
 
     init {
@@ -61,11 +65,17 @@ class SegmentedControlView @JvmOverloads constructor(
     }
 
     fun select(index: Int) {
-        if(index !in tabs.indices) return
+        if (index !in tabs.indices) return
         tabs.forEachIndexed { i, tv ->
             val active = i == index
             tv.isSelected = active
-            tv.setBackgroundResource(if (active) R.drawable.bg_segment_selected else 0)
+            tv.setBackgroundResource(if (active) selectedBgRes else 0)
+            // selectedTextColor 存的是资源 id，必须用 getColor 解析；
+            // 直接 setTextColor(资源id) 会把它当 ARGB 颜色值，所以字色不对。
+            tv.setTextColor(
+                if (active) ContextCompat.getColor(context, selectedTextColor)
+                else ContextCompat.getColor(context, R.color.text_secondary)
+            )
             tv.setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
             tv.elevation = if (active) 1f * resources.displayMetrics.density else 0f
         }

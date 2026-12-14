@@ -1,6 +1,9 @@
 package com.mh.calorie.feature.onboarding
 
 import android.os.Bundle
+import android.text.Spannable
+import android.text.SpannableStringBuilder
+import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,6 +13,8 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.slider.Slider
+import com.mh.calorie.core.designsystem.widget.SegmentedControlView
+import com.mh.calorie.core.designsystem.widget.WeightRulerView
 import com.mh.calorie.core.designsystem.widget.WheelPickerView
 import com.mh.calorie.core.domain.repository.UserProfileRepository
 import com.mh.calorie.core.domain.repository.WeightRecordRepository
@@ -24,6 +29,7 @@ import java.time.LocalDateTime
 import javax.inject.Inject
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.mh.calorie.core.designsystem.R as DsR
 
 /**
  * 初次启动的信息收集：10 个步骤共用一个宿主壳。
@@ -201,29 +207,109 @@ class OnboardingFragment : Fragment() {
         root.findViewById<TextView>(R.id.tvUnit).isVisible = false
     }
 
-    private fun bindWeight(root: View) {
-        root.findViewById<TextView>(R.id.tvStepHint).text = getString(R.string.onboarding_weight_hint)
-        // 刻度用"十分之一公斤"当整数索引，避免 float 在滚轮里换算误差
-        val tenths = (300..2000).toList()   // 30.0 ~ 200.0 kg
-        val wheel = root.findViewById<WheelPickerView>(R.id.wheel)
-        wheel.setItems(tenths.map { formatKg(it / 10f) }, (weightKg * 10).roundToInt().coerceIn(300, 2000) - 300)
-        wheel.onSelected = { i -> weightKg = tenths[i] / 10f }
-        root.findViewById<TextView>(R.id.tvUnit).apply {
-            isVisible = true
-            text = "kg"
+    /**
+     * 当前体重 / 目标体重共用：横向刻度尺 + 公斤/斤切换。
+     * 内部始终按"公斤"存值，界面按当前单位显示。
+     */
+    private fun bindRuler(
+       root: View,
+       hintRes: Int,
+       currentKg: Float,
+       onPick: (Float) -> Unit
+    ) {
+        root.findViewById<TextView>(R.id.tvStepHint).text = getString(hintRes)
+
+        val tvValue = root.findViewById<TextView>(R.id.tvValue)
+        val tvUnit = root.findViewById<TextView>(R.id.tvUnit)
+        val ruler = root.findViewById<WeightRulerView>(R.id.ruler)
+        val unitSwitch = root.findViewById<SegmentedControlView>(R.id.unitSwitch)
+
+        unitSwitch.selectedBgRes = R.drawable.bg_segment_selected_green
+        unitSwitch.selectedTextColor = android.R.color.white
+
+        var isJin = false
+        fun display(v: Float) = if (isJin) v * 2f else v
+
+        fun render(v: Float) {
+            tvUnit.text = if (isJin) "斤" else "kg"
+            tvValue.text = "%.1f".format(display(v))
+        }
+
+        unitSwitch.setItems(listOf("公斤", "斤"), 0)
+        unitSwitch.onSelected = { index ->
+            isJin = index == 1
+            // 切单位不改变公斤值，只重新铺刻度和文字
+            ruler.setRange(if (isJin) 60f else 30f, if (isJin) 400f else 200f)
+            ruler.setValue(display(currentKg), notify = false)
+            render(currentKg)
+        }
+
+        ruler.setRange(30f, 200f)
+        ruler.setValue(display(currentKg), notify = false)
+        render(currentKg)
+
+        ruler.onValueChanged = { v ->
+            // 界面值是当前单位，落库统一还原成公斤
+            val kg = if (isJin) v / 2f else v
+            tvValue.text = "%.1f".format(v)
+            onPick(kg)
         }
     }
 
+    private fun bindWeight(root: View) = bindRuler(
+        root = root,
+        hintRes = R.string.onboarding_weight_hint,
+        currentKg = weightKg,
+    ) { weightKg = it }
+
     private fun bindTarget(root: View) {
-        root.findViewById<TextView>(R.id.tvStepHint).text = getString(R.string.onboarding_target_hint)
-        val tenths = (300..2500).toList()   // 30.0 ~ 250.0 kg
-        val wheel = root.findViewById<WheelPickerView>(R.id.wheel)
-        wheel.setItems(tenths.map { formatKg(it / 10f) }, (targetKg * 10).roundToInt().coerceIn(300, 2500) - 300)
-        wheel.onSelected = { i -> targetKg = tenths[i] / 10f }
-        root.findViewById<TextView>(R.id.tvUnit).apply {
-            isVisible = true
-            text = "kg"
+        bindRuler(
+            root = root,
+            hintRes = R.string.onboarding_target_hint,
+            currentKg = targetKg,
+        ) { targetKg = it }
+
+        // 目标页不显示绿色提示条，改为 BMI 卡片
+        root.findViewById<TextView>(R.id.tvStepHint).isVisible = false
+        root.findViewById<View>(R.id.cardBmi).isVisible = true
+
+        val heightM = heightCm / 100f
+        val bmi = weightKg / (heightM * heightM)
+        val minHealthy = 18.5f * heightM * heightM
+        val maxHealthy = 23.9f * heightM * heightM
+
+        root.findViewById<TextView>(R.id.tvBmiValue).text = "%.1f".format(bmi)
+        root.findViewById<TextView>(R.id.tvBmiLabel).text = bmiLabel(bmi)
+
+        val adjustKg = when {
+            bmi < 18.5f -> minHealthy - weightKg
+            bmi > 23.9f -> weightKg - maxHealthy
+            else -> 0f
         }
+
+        val adjustValue = formatKg(adjustKg)
+        val rangeValue = "${formatKg(minHealthy)}~${formatKg(maxHealthy)}"
+        val adjustText = getString(R.string.onboarding_bmi_adjust) + adjustValue + " kg"
+        val rangeText = getString(R.string.onboarding_bmi_range) + rangeValue + " kg"
+
+        // 数字部分改绿色，其余保持灰色
+        fun highlight(text: String, value: String): CharSequence {
+            val start = text.indexOf(value)
+            if (start < 0) return text
+            return SpannableStringBuilder(text).apply {
+                setSpan(
+                    ForegroundColorSpan(root.context.getColor(DsR.color.brand_green_dark)),
+                    start,
+                    start + value.length,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+        }
+
+        root.findViewById<TextView>(R.id.tvBmiAdjust).text =
+            highlight(adjustText, adjustValue)
+        root.findViewById<TextView>(R.id.tvBmiRange).text =
+            highlight(rangeText, rangeValue)
     }
 
     /** 50.0 显示成 "50.0"，50.04 也显示成 "50.0"：个位数补一位小数才对齐设计稿 */
@@ -334,8 +420,8 @@ class OnboardingFragment : Fragment() {
         SEX("身体数据", R.layout.step_choice, 0.33f),
         AGE("身体数据", R.layout.step_wheel, 0.44f),
         HEIGHT("身体数据", R.layout.step_wheel, 0.55f),
-        WEIGHT("当前体重", R.layout.step_wheel, 0.66f),
-        TARGET("目标体重", R.layout.step_wheel, 0.77f),
+        WEIGHT("当前体重", R.layout.step_weight, 0.66f),
+        TARGET("目标体重", R.layout.step_weight, 0.77f),
         PERIOD("期望周期", R.layout.step_period, 0.88f),
         DONE("", R.layout.step_done, 1f)
     }

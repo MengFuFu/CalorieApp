@@ -25,4 +25,8 @@
     <string name="onboarding_done_title">已为你生成「专属健康档案」</string>
     <string name="onboarding_done_hint">接下来定一个小目标，开始你的蜕变吧</string>
     <string name="onboarding_bmi_tip">BMI 只是初筛指标，配合围度与体脂一起看更准。</string>
+
+    <string name="onboarding_bmi_current">当前 BMI 指数</string>
+    <string name="onboarding_bmi_adjust">需调整：</string>
+    <string name="onboarding_bmi_range">建议体重范围：</string>
 </resources>
