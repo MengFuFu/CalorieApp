@@ -28,7 +28,9 @@ import com.mh.calorie.core.domain.repository.FastingRepository
 import com.mh.calorie.core.domain.repository.FoodLogRepository
 import com.mh.calorie.core.domain.repository.HabitRepository
 import com.mh.calorie.core.domain.repository.StepRepository
+import com.mh.calorie.core.domain.repository.UserProfileRepository
 import com.mh.calorie.core.domain.repository.WaterRepository
+import com.mh.calorie.core.domain.repository.WeightRecordRepository
 import com.mh.calorie.core.model.FastingSession
 import com.mh.calorie.core.model.FoodLog
 import com.mh.calorie.core.model.MealType
@@ -36,7 +38,9 @@ import com.mh.calorie.core.model.SportRecord
 import com.mh.calorie.core.model.NutritionTarget
 import com.mh.calorie.core.model.StepAvailability
 import com.mh.calorie.core.model.StepCount
+import com.mh.calorie.core.model.UserProfile
 import com.mh.calorie.core.model.WaterRecord
+import com.mh.calorie.core.model.WeightRecord
 import com.mh.calorie.core.model.activeSession
 import com.mh.calorie.core.model.habit.Habit
 import com.mh.calorie.core.model.netOn
@@ -90,6 +94,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     private var waterGoalMl: Int = DEFAULT_WATER_GOAL_ML
 
     @Inject
+    lateinit var weightRepo: WeightRecordRepository
+
+    @Inject
+    lateinit var profileRepo: UserProfileRepository
+
+    private var allWeights: List<WeightRecord> = emptyList()
+    private var profile: UserProfile? = null
+
+    @Inject
     lateinit var stepRepo: StepRepository
 
     private var stepToday: StepCount? = null
@@ -125,6 +138,23 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         bindClicks()
         render()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                weightRepo.observeAll().collect { snapshot ->
+                    allWeights = snapshot
+                    renderWeightCard()
+                }
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                profileRepo.observe().collect { snapshot ->
+                    profile = snapshot
+                    renderWeightCard()
+                }
+            }
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 foodRepo.observeAll().collect { snapshot ->
@@ -315,6 +345,27 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val total = allWater.netOn(LocalDate.now())
         binding.tvWaterMl.text = getString(R.string.home_water_ml, total)
         binding.tvWaterTarget.text = getString(R.string.home_water_target, waterGoalMl)
+    }
+
+    /**
+     * 只重绘体重卡
+     */
+    private fun renderWeightCard() {
+        val currentWeight = allWeights.maxByOrNull { it.recordedAt }?.weightKg
+            ?: profile?.startWeightKg
+        val targetWeight = profile?.targetWeightKg
+
+        binding.tvWeight.text = if(currentWeight != null) {
+            String.format(Locale.US, "%.1f kg", currentWeight)
+        } else {
+            "- kg"
+        }
+
+        binding.tvWeightTarget.text = if (targetWeight != null) {
+            String.format(Locale.US, "目标%.1f公斤", targetWeight)
+        } else {
+            "目标 — 公斤"
+        }
     }
 
     /**
