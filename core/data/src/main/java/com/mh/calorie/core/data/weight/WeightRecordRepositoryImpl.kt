@@ -17,7 +17,7 @@ import javax.inject.Singleton
 class WeightRecordRepositoryImpl @Inject constructor() : WeightRecordRepository {
 
     private val mutex = Mutex()
-    private val _records = MutableStateFlow<List<WeightRecord>>(demoRecords())
+    private val _records = MutableStateFlow<List<WeightRecord>>(emptyList())
 
     override fun observeAll(): Flow<List<WeightRecord>> = _records.asStateFlow()
 
@@ -33,15 +33,4 @@ class WeightRecordRepositoryImpl @Inject constructor() : WeightRecordRepository 
 
     override suspend fun weightOn(date: LocalDate): Float? =
         _records.value.filter { it.date == date }.maxByOrNull { it.recordedAt }?.weightKg
-
-    /** 演示数据：M4 接 Room 后整段删掉 */
-    private fun demoRecords(): List<WeightRecord> {
-        val now = LocalDateTime.now().withSecond(0).withNano(0)
-        return listOf(
-            WeightRecord(now.minusDays(5).withHour(7).withMinute(20), 55.0f),
-            WeightRecord(now.minusDays(3).withHour(8).withMinute(5), 52.0f),
-            WeightRecord(now.minusDays(1).withHour(22).withMinute(28), 52.0f),
-            WeightRecord(now.withHour(9).withMinute(12), 51.0f)
-        ).sortedBy { it.recordedAt }
-    }
 }

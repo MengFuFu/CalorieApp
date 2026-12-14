@@ -1,5 +1,7 @@
 package com.mh.calorie.core.data.target
 
+import com.mh.calorie.core.data.profile.InMemoryUserProfileRepository
+import com.mh.calorie.core.data.weight.WeightRecordRepositoryImpl
 import com.mh.calorie.core.model.NutritionTarget
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -12,7 +14,10 @@ class InMemoryTargetRepositoryTest {
 
     @Test
     fun `默认目标与设计稿一致`() = runTest {
-        val repo = InMemoryTargetRepository()
+        val repo = InMemoryTargetRepository(
+            InMemoryUserProfileRepository(),
+            WeightRecordRepositoryImpl()
+        )
 
         val target = repo.observe().first()
 
@@ -21,7 +26,10 @@ class InMemoryTargetRepositoryTest {
 
     @Test
     fun `三大宏量加起来不超过热量上限`() = runTest {
-        val target = InMemoryTargetRepository().observe().first()
+        val target = InMemoryTargetRepository(
+            InMemoryUserProfileRepository(),
+            WeightRecordRepositoryImpl()
+        ).observe().first()
 
         // 碳水和蛋白各 4kcal/g、脂肪 9kcal/g，按这个换算不能超过总热量太多
         val kcalFromMacro = target.carbG * 4 + target.proteinG * 4 + target.fatG * 9

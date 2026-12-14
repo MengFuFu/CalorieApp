@@ -1,10 +1,14 @@
 package com.mh.calorie.core.data.target
 
 import com.mh.calorie.core.domain.repository.TargetRepository
+import com.mh.calorie.core.domain.repository.UserProfileRepository
+import com.mh.calorie.core.domain.repository.WeightRecordRepository
+import com.mh.calorie.core.domain.target.NutritionTargetCalculator
 import com.mh.calorie.core.model.NutritionTarget
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -16,9 +20,19 @@ import javax.inject.Singleton
  * 上层界面一行都不用动。
  */
 @Singleton
-class InMemoryTargetRepository @Inject constructor() : TargetRepository {
-
-    private val target = MutableStateFlow(NutritionTarget.DEFAULT)
-
-    override fun observe(): Flow<NutritionTarget> = target.asStateFlow()
+class InMemoryTargetRepository @Inject constructor(
+    private val profileRepo: UserProfileRepository,
+    private val weightRepo: WeightRecordRepository
+) : TargetRepository {
+    override fun observe(): Flow<NutritionTarget> =
+        combine(profileRepo.observe(), weightRepo.observeAll()) { profile, records ->
+            if(!profile.onboarded) {
+                // 还没完成启动页时保持原设计稿默认值
+                NutritionTarget.DEFAULT
+            } else {
+                val currentWeight = records.maxByOrNull { it.recordedAt }?.weightKg
+                    ?: profile.startWeightKg
+                NutritionTargetCalculator.calculate(profile, currentWeight)
+            }
+        }
 }
