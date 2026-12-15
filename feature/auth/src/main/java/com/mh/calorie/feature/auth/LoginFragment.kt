@@ -53,19 +53,21 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
         val account = binding.etAccount.text.toString()
         val password = binding.etPassword.text.toString()
 
-        // login 现在是 suspend：真正接后端后是网络请求，不能卡主线程
         viewLifecycleOwner.lifecycleScope.launch {
             binding.btnLogin.isEnabled = false
-            val error = authRepo.login(account, password)
-            binding.btnLogin.isEnabled = true
-
-            if (error != null) {
-                toast(error.messageRes)
-                return@launch
+            try {
+                val error = authRepo.login(account, password)
+                if(error != null) {
+                    toast(error.messageRes)
+                    return@launch
+                }
+                toast(R.string.auth_login_ok)
+                findNavController().navigateUp()
+            } catch (e: Exception) {
+                toast(R.string.auth_err_network)
+            } finally {
+                binding.btnLogin.isEnabled = true
             }
-            toast(R.string.auth_login_ok)
-            // 登录页是盖在首页上的，navigateUp 就回到首页
-            findNavController().navigateUp()
         }
     }
 

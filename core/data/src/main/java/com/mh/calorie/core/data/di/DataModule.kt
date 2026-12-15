@@ -1,6 +1,7 @@
 package com.mh.calorie.core.data.di
 
 import com.mh.calorie.core.data.auth.InMemoryAuthRepository
+import com.mh.calorie.core.data.auth.RemoteAuthRepository
 import com.mh.calorie.core.data.body.BodyMeasurementRepositoryImpl
 import com.mh.calorie.core.data.fasting.FastingRepositoryImpl
 import com.mh.calorie.core.data.food.CustomFoodRepositoryImpl
@@ -79,7 +80,7 @@ abstract class DataModule {
 
     @Binds
     @Singleton
-    abstract fun bindAuthRepository(impl: InMemoryAuthRepository): AuthRepository
+    abstract fun bindAuthRepository(impl: RemoteAuthRepository): AuthRepository
 
     @Binds
     @Singleton

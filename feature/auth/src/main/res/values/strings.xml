@@ -16,4 +16,5 @@
     <string name="auth_link_register">还没有账号？立即注册</string>
     <string name="auth_login_ok">登录成功</string>
     <string name="auth_register_ok">注册成功，请登录</string>
+    <string name="auth_err_network">网络异常，请检查后端是否启动</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.mh.calorie.feature.auth
 
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -9,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.mh.calorie.feature.auth.R
 import com.mh.calorie.core.domain.repository.AuthRepository
+import com.mh.calorie.core.navigation.MomoRoute
 import com.mh.calorie.feature.auth.databinding.FragmentRegisterBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -53,7 +55,14 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
                 bundleOf(RESULT_ACCOUNT to account.trim())
             )
             Toast.makeText(requireContext(), R.string.auth_register_ok, Toast.LENGTH_SHORT).show()
-            findNavController().navigateUp()
+
+            val nav = findNavController()
+            val currentId = nav.currentDestination?.id ?: return@launch
+
+            // 清掉注册页，只保留登录页在栈底；引导结束后会回登录页
+            nav.navigate(Uri.parse(MomoRoute.ONBOARDING)) {
+                popUpTo(currentId) { inclusive = true }
+            }
         }
     }
 

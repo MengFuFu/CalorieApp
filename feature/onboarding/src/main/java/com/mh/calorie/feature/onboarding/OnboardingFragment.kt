@@ -11,6 +11,7 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.slider.Slider
 import com.mh.calorie.core.designsystem.widget.SegmentedControlView
@@ -406,7 +407,11 @@ class OnboardingFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             profileRepo.update(profile)
             weightRepo.add(LocalDateTime.now(), weightKg)   // 当前体重同时成为第一条体重记录
-            findNavController().popBackStack()
+            val nav = findNavController()
+            val homeId = nav.graph.findStartDestination().id
+            if (!nav.popBackStack(homeId, false)) {
+                nav.navigate(homeId)
+            }
         }
     }
 
