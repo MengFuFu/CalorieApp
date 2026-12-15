@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.mh.calorie.feature.auth.R
 import com.mh.calorie.core.domain.repository.AuthRepository
@@ -59,10 +60,14 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
             val nav = findNavController()
             val currentId = nav.currentDestination?.id ?: return@launch
 
-            // 清掉注册页，只保留登录页在栈底；引导结束后会回登录页
-            nav.navigate(Uri.parse(MomoRoute.ONBOARDING)) {
-                popUpTo(currentId) { inclusive = true }
-            }
+            val navOptions = NavOptions.Builder()
+                .setPopUpTo(currentId, true)
+                .build()
+
+            nav.navigate(
+                deepLink = Uri.parse(MomoRoute.ONBOARDING),
+                navOptions = navOptions
+            )
         }
     }
 
