@@ -13,6 +13,7 @@ dependencies {
     // api：FoodLogRepository / FoodLog 会出现在别的模块的公开签名里，必须传递
     api(project(":core:domain"))
     api(project(":core:model"))
+    api(project(":core:network"))
 
     // implementation：Constants 只在内部用，不传递
     implementation(project(":core:common"))
