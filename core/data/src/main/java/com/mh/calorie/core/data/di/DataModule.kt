@@ -18,6 +18,7 @@ import com.mh.calorie.core.data.sport.CustomSportRepositoryImpl
 import com.mh.calorie.core.data.sport.RemoteCustomSportRepository
 import com.mh.calorie.core.data.sport.RemoteSportRecordRepository
 import com.mh.calorie.core.data.sport.SportRecordRepositoryImpl
+import com.mh.calorie.core.data.steps.RemoteStepRepository
 import com.mh.calorie.core.data.steps.SensorStepRepositoryImpl
 import com.mh.calorie.core.data.water.WaterRepositoryImpl
 import com.mh.calorie.core.data.target.InMemoryTargetRepository
@@ -98,7 +99,7 @@ abstract class DataModule {
 
     @Binds
     @Singleton
-    abstract fun bindStepRepository(impl: SensorStepRepositoryImpl): StepRepository
+    abstract fun bindStepRepository(impl: RemoteStepRepository): StepRepository
 
 
     @Binds
