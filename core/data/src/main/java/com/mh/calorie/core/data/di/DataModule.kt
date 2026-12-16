@@ -7,6 +7,7 @@ import com.mh.calorie.core.data.body.RemoteBodyMeasurementRepository
 import com.mh.calorie.core.data.fasting.FastingRepositoryImpl
 import com.mh.calorie.core.data.food.CustomFoodRepositoryImpl
 import com.mh.calorie.core.data.food.FoodLogRepositoryImpl
+import com.mh.calorie.core.data.food.RemoteCustomFoodRepository
 import com.mh.calorie.core.data.food.RemoteFoodLogRepository
 import com.mh.calorie.core.data.habit.InMemoryHabitRepositoryImpl
 import com.mh.calorie.core.data.profile.InMemoryUserProfileRepository
@@ -54,7 +55,7 @@ abstract class DataModule {
 
     @Binds
     @Singleton
-    abstract fun bindCustomFoodRepository(impl: CustomFoodRepositoryImpl): CustomFoodRepository
+    abstract fun bindCustomFoodRepository(impl: RemoteCustomFoodRepository): CustomFoodRepository
 
     @Binds
     @Singleton
