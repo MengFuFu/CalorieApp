@@ -1,4 +1,39 @@
 <resources>
     <string name="page_title_plan">计划</string>
     <string name="placeholder_hint">页面骨架已就绪，具体内容在后续模块填充。</string>
+
+    <string name="plan_subtitle">把目标拆成每天可完成的小事</string>
+    <string name="plan_goal_empty">你的健康计划</string>
+    <string name="plan_meta">计划周期 %1$d 天 · 每周变化 %2$s kg</string>
+    <string name="plan_meta_empty">完成健康档案后自动生成计划</string>
+    <string name="plan_weight_start">起始</string>
+    <string name="plan_weight_current">当前</string>
+    <string name="plan_weight_target">目标</string>
+    <string name="plan_progress">已完成 %1$d%%</string>
+
+    <string name="plan_nutrition_title">今日营养</string>
+    <string name="plan_kcal_left">剩余 %1$s kcal</string>
+    <string name="plan_kcal_over">超出 %1$s kcal</string>
+    <string name="plan_kcal_detail">已摄入 %1$s / 目标 %2$s kcal</string>
+    <string name="plan_carb">碳水</string>
+    <string name="plan_protein">蛋白质</string>
+    <string name="plan_fat">脂肪</string>
+    <string name="plan_macro_value">%1$s / %2$s g</string>
+
+    <string name="plan_fasting_title">断食计划</string>
+    <string name="plan_fasting_status_idle">未开始</string>
+    <string name="plan_fasting_status_active">进行中</string>
+    <string name="plan_fasting_active">%1$s 方案</string>
+    <string name="plan_fasting_idle">今天还没有开始断食</string>
+    <string name="plan_fasting_detail_active">已断食 %1$s / 目标 %2$d 小时</string>
+    <string name="plan_fasting_detail_idle">选一个适合你的方案开始吧</string>
+    <string name="plan_fasting_action">去断食</string>
+    <string name="plan_fasting_view">查看断食</string>
+
+    <string name="plan_sport_title">运动计划</string>
+    <string name="plan_sport_today">今日消耗 %1$s kcal</string>
+    <string name="plan_sport_week">本周累计 %1$s kcal · 今日 %2$d 次</string>
+    <string name="plan_sport_action">去运动</string>
+
+    <string name="plan_tip">保持连续性，比一次做很多更重要</string>
 </resources>
