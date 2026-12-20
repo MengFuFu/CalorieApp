@@ -36,4 +36,11 @@
     <string name="plan_sport_action">去运动</string>
 
     <string name="plan_tip">保持连续性，比一次做很多更重要</string>
+    <string name="plan_edit_action">调整计划</string>
+    <string name="plan_edit_title">调整计划</string>
+    <string name="plan_edit_goal">计划目标</string>
+    <string name="plan_edit_target_weight">目标体重</string>
+    <string name="plan_edit_weekly_rate">每周变化速度</string>
+    <string name="plan_edit_days">预计 %1$d 天完成</string>
+    <string name="plan_edit_save">保存计划</string>
 </resources>

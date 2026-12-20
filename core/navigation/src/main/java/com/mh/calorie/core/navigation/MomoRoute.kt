@@ -72,4 +72,6 @@ object MomoRoute {
         "$FOOD_LIBRARY?date=$date&meal=$meal"
 
     const val ONBOARDING = "momo://onboarding/home"
+    const val PLAN_EDIT = "momo://plan/edit"
+
 }

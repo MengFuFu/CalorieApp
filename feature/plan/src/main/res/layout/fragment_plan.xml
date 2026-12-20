@@ -169,6 +169,16 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_8"
                         android:textAppearance="@style/TextAppearance.Momo.Caption" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnEditPlan"
+                        style="@style/Widget.Momo.Button.Pill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="@dimen/space_8"
+                        android:text="@string/plan_edit_action" />
+
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

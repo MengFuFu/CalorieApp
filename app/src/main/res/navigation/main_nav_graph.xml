@@ -188,4 +188,11 @@
         tools:layout="@layout/fragment_onboarding">
         <deepLink app:uri="momo://onboarding/home" />
     </fragment>
+
+    <fragment
+        android:id="@+id/planEditFragment"
+        android:name="com.mh.calorie.feature.plan.PlanEditFragment"
+        android:label="@string/page_title_plan">
+        <deepLink app:uri="momo://plan/edit" />
+    </fragment>
 </navigation>

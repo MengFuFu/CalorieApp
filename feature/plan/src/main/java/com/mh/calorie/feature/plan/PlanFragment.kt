@@ -28,6 +28,9 @@ class PlanFragment : Fragment(R.layout.fragment_plan) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentPlanBinding.bind(view)
 
+        binding.btnEditPlan.setOnClickListener {
+            findNavController().navigate(Uri.parse(MomoRoute.PLAN_EDIT))
+        }
         binding.btnFasting.setOnClickListener {
             findNavController().navigate(Uri.parse(MomoRoute.FASTING_HOME))
         }
