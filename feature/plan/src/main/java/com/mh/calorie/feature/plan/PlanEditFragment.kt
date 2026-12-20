@@ -2,6 +2,7 @@ package com.mh.calorie.feature.plan
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -69,6 +70,7 @@ class PlanEditFragment : Fragment(R.layout.fragment_plan_edit) {
         binding.btnSave.setOnClickListener {
             viewModel.save(goal, targetKg, weeklyRate, planDays())
         }
+        binding.btnSave.isEnabled = false
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -76,12 +78,27 @@ class PlanEditFragment : Fragment(R.layout.fragment_plan_edit) {
                     viewModel.profile.collect { profile ->
                         if (profile != null && !initialized) {
                             init(profile)
+                            binding.btnSave.isEnabled = true
                         }
                     }
                 }
                 launch {
                     viewModel.saved.collect {
                         findNavController().popBackStack()
+                    }
+                }
+                launch {
+                    viewModel.saving.collect { saving ->
+                        binding.btnSave.isEnabled = initialized && !saving
+                    }
+                }
+                launch {
+                    viewModel.error.collect {
+                        Toast.makeText(
+                            requireContext(),
+                            R.string.plan_edit_save_failed,
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                 }
             }

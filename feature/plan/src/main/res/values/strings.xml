@@ -43,4 +43,5 @@
     <string name="plan_edit_weekly_rate">每周变化速度</string>
     <string name="plan_edit_days">预计 %1$d 天完成</string>
     <string name="plan_edit_save">保存计划</string>
+    <string name="plan_edit_save_failed">保存失败，请检查网络后重试</string>
 </resources>

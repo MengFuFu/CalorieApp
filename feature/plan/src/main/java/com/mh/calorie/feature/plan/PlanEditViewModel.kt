@@ -27,6 +27,12 @@ class PlanEditViewModel @Inject constructor(
     private val _saved = MutableSharedFlow<Unit>()
     val saved: SharedFlow<Unit> = _saved.asSharedFlow()
 
+    private val _saving = MutableStateFlow(false)
+    val saving: StateFlow<Boolean> = _saving.asStateFlow()
+
+    private val _error = MutableSharedFlow<Unit>()
+    val error: SharedFlow<Unit> = _error.asSharedFlow()
+
     init {
         viewModelScope.launch {
             _profile.value = profileRepo.observe().first()
@@ -39,17 +45,26 @@ class PlanEditViewModel @Inject constructor(
         weeklyRateKg: Float,
         planDays: Int
     ) {
+        if (_saving.value) return
         val current = _profile.value ?: return
+
+        _saving.value = true
         viewModelScope.launch {
-            profileRepo.update(
-                current.copy(
-                    goal = goal,
-                    targetWeightKg = targetWeightKg,
-                    weeklyRateKg = weeklyRateKg,
-                    planDays = planDays
+            try {
+                profileRepo.update(
+                    current.copy(
+                        goal = goal,
+                        targetWeightKg = targetWeightKg,
+                        weeklyRateKg = weeklyRateKg,
+                        planDays = planDays
+                    )
                 )
-            )
-            _saved.emit(Unit)
+                _saved.emit(Unit)
+            } catch (_: Exception) {
+                _error.emit(Unit)
+            } finally {
+                _saving.value = false
+            }
         }
     }
 }
