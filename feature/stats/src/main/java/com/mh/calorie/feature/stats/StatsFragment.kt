@@ -98,7 +98,9 @@ class StatsFragment : Fragment(R.layout.fragment_stats) {
         binding.cardReport.setOnClickListener { comingSoon(R.string.stats_report_title) }
 
         binding.btnAddFood.setOnClickListener {
-            findNavController().navigate(Uri.parse(MomoRoute.FOOD_LIBRARY))
+            findNavController().navigate(
+                Uri.parse(MomoRoute.foodLibrary(date.toString(), meal.name))
+            )
         }
 
         binding.rvLifeFoods.layoutManager =

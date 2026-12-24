@@ -10,6 +10,7 @@ import com.mh.calorie.core.data.food.CustomFoodRepositoryImpl
 import com.mh.calorie.core.data.food.FoodLogRepositoryImpl
 import com.mh.calorie.core.data.food.RemoteCustomFoodRepository
 import com.mh.calorie.core.data.food.RemoteFoodLogRepository
+import com.mh.calorie.core.data.food.RemoteFoodRecognitionRepository
 import com.mh.calorie.core.data.habit.InMemoryHabitRepositoryImpl
 import com.mh.calorie.core.data.habit.RemoteHabitRepository
 import com.mh.calorie.core.data.profile.InMemoryUserProfileRepository
@@ -31,6 +32,7 @@ import com.mh.calorie.core.domain.repository.CustomFoodRepository
 import com.mh.calorie.core.domain.repository.CustomSportRepository
 import com.mh.calorie.core.domain.repository.FastingRepository
 import com.mh.calorie.core.domain.repository.FoodLogRepository
+import com.mh.calorie.core.domain.repository.FoodRecognitionRepository
 import com.mh.calorie.core.domain.repository.HabitRepository
 import com.mh.calorie.core.domain.repository.SportRecordRepository
 import com.mh.calorie.core.domain.repository.StepRepository
@@ -105,4 +107,10 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindHabitRepository(impl: RemoteHabitRepository): HabitRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFoodRecognitionRepository(
+        impl: RemoteFoodRecognitionRepository
+    ): FoodRecognitionRepository
 }

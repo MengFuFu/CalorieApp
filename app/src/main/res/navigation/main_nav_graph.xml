@@ -114,17 +114,26 @@
         android:name="com.mh.calorie.feature.food.FoodLibraryFragment"
         android:label="@string/food_title">
 
-        <deepLink app:uri="momo://food/library" />
-        <deepLink app:uri="momo://food/library?date={date}&amp;meal={meal}" />
-
         <argument
             android:name="date"
             android:defaultValue="@null"
-            app:argType="string" />
+            app:argType="string"
+            app:nullable="true" />
         <argument
             android:name="meal"
             android:defaultValue="@null"
-            app:argType="string" />
+            app:argType="string"
+            app:nullable="true" />
+
+        <deepLink app:uri="momo://food/library" />
+        <deepLink app:uri="momo://food/library?date={date}&amp;meal={meal}" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/foodCameraFragment"
+        android:name="com.mh.calorie.feature.food.FoodCameraFragment"
+        android:label="@string/food_ai_camera_title">
+        <deepLink app:uri="momo://food/camera" />
     </fragment>
 
     <fragment

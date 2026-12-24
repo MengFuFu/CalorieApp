@@ -11,6 +11,18 @@
         android:usesCleartextTraffic="true"
         android:theme="@style/Theme.MomoCalorie">
 
+        <!-- `FileProvider` 配置，用来安全地把应用内部的文件分享给其他应用 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <!-- 指定一个 XML 文件，用来声明 `FileProvider` 可以暴露哪些目录-->
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- 临时占位页，M2 会换成 MainActivity + 5 个 Fragment 的真实框架 -->
         <activity
             android:name=".ui.MainActivity"

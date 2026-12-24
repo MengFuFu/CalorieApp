@@ -275,3 +275,33 @@ data class StepDailyRequestDto(
     val date: String? = null,
     val steps: Int
 )
+
+// ---------- AI 食物识别 ----------
+/**
+ * 后端返回：
+ * {
+ *   "code": 0,
+ *   "message": "success",
+ *   "data": {
+ *     "items": [
+ *       {
+ *         "name": "水煮蛋",
+ *         "confidence": 0.95,
+ *         "estimatedGrams": 25.0
+ *       }
+ *     ]
+ *   }
+ * }
+ */
+
+@Serializable
+data class FoodRecognitionItemDto(
+    val name: String,
+    val confidence: Double = 0.0,
+    val estimatedGrams: Double = 0.0
+)
+
+@Serializable
+data class FoodRecognitionResponseDto(
+    val items: List<FoodRecognitionItemDto> = emptyList()
+)

@@ -17,6 +17,9 @@ object MomoRoute {
     /** 自定义食物 */
     const val CUSTOM_FOOD = "momo://food/custom"
 
+    /** AI 拍照页 */
+    const val FOOD_CAMERA = "momo://food/camera"
+
     // ---------------- 记录 ----------------
     /** 体重记录页 */
     const val WEIGHT_RECORD = "momo://record/weight"

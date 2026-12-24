@@ -9,18 +9,22 @@ import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.setFragmentResultListener
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.mh.calorie.feature.food.R
 import com.mh.calorie.core.model.CustomFood
 import com.mh.calorie.core.model.MealType
@@ -41,7 +45,10 @@ import com.mh.calorie.core.model.idOf
 import com.mh.calorie.core.model.ofMeal
 import com.mh.calorie.core.model.totalCount
 import com.mh.calorie.core.domain.repository.CustomFoodRepository
+import com.mh.calorie.core.domain.repository.FoodRecognitionRepository
+import com.mh.calorie.core.model.FoodRecognitionItem
 import com.mh.calorie.core.navigation.MomoRoute
+import java.io.File
 
 /**
  * 食物库：左侧分类 + 右侧列表。
@@ -52,6 +59,21 @@ class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
 
     @Inject
     lateinit var foodRepo: FoodLogRepository
+
+    @Inject
+    lateinit var recognitionRepo: FoodRecognitionRepository
+
+    private var cameraUri: Uri? = null
+
+    private val takePicture = registerForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { success ->
+        if(success) {
+            cameraUri?.let { recognizeImage(it) }
+        } else {
+            toast(R.string.food_ai_camera_failed)
+        }
+    }
 
     /** 最新一份快照：adapter 的步进器回调是同步的，用快照算派生值 */
     private var allLogs: List<FoodLog> = emptyList()
@@ -106,6 +128,25 @@ class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
         _binding = FragmentFoodLibraryBinding.bind(view)
 
         binding.tvDate.text = date.format(DATE_FORMAT)
+
+        binding.btnAiRecognize.setOnClickListener { openCamera() }
+
+        parentFragmentManager.setFragmentResultListener(
+            FoodCameraFragment.RESULT_KEY,
+            viewLifecycleOwner
+        ) { _, bundle ->
+            val names = bundle.getStringArrayList(FoodCameraFragment.ARG_NAMES).orEmpty()
+            val confidences = bundle.getFloatArray(FoodCameraFragment.ARG_CONFIDENCE) ?: floatArrayOf()
+            val grams = bundle.getFloatArray(FoodCameraFragment.ARG_GRAMS) ?: floatArrayOf()
+            val items = names.mapIndexed { index, name ->
+                FoodRecognitionItem(
+                    name = name,
+                    confidence = confidences.getOrElse(index) { 0f },
+                    estimatedGrams = grams.getOrElse(index) { 0f }
+                )
+            }
+            if (items.isNotEmpty()) showRecognitionResult(items)
+        }
 
         // 底部条避开导航条
         ViewCompat.setOnApplyWindowInsetsListener(binding.groupBottom) { v, insets ->
@@ -206,6 +247,154 @@ class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
         renderList()
         renderMealChip()
         renderBadge()
+    }
+
+    private fun openCamera() {
+        findNavController().navigate(Uri.parse(MomoRoute.FOOD_CAMERA))
+    }
+
+    private fun recognizeImage(uri: Uri) {
+        val resolver = requireContext().contentResolver // `ContentResolver` 是 Android 提供的统一数据访问入口
+        val mediaType = resolver.getType(uri) ?: "image/jpeg"
+        val bytes = try {
+            // 通过 `ContentResolver` 根据 URI 打开输入流
+            resolver.openInputStream(uri)?.use { it.readBytes() }
+        } catch (_: Exception) {
+            null
+        }
+        if(bytes == null || bytes.isEmpty()) {
+            toast(R.string.food_ai_image_read_failed)
+            return
+        }
+        if(bytes.size > 10 * 1024 * 1024) {
+            toast(R.string.food_ai_image_too_large)
+            return
+        }
+
+        binding.btnAiRecognize.isEnabled = false
+        Toast.makeText(requireContext(), R.string.food_ai_recognizing, Toast.LENGTH_SHORT).show()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val items = recognitionRepo.recognize(
+                    imageBytes = bytes,
+                    fileName = "food_${System.currentTimeMillis()}.jpg",
+                    mediaType = mediaType
+                )
+                if(items.isEmpty()) {
+                    toast(R.string.food_ai_no_result)
+                } else {
+                    showRecognitionResult(items)
+                }
+            } catch (_: Exception) {
+                toast(R.string.food_ai_recognize_failed)
+            } finally {
+                if (_binding != null) binding.btnAiRecognize.isEnabled = true
+            }
+        }
+    }
+
+    private fun showRecognitionResult(items: List<FoodRecognitionItem>) {
+        val names = items.map { it.name }.toTypedArray()
+        val checked = BooleanArray(items.size)
+
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.food_ai_result_title)
+            .setMultiChoiceItems(names, checked) { _, which, isChecked ->
+                checked[which] = isChecked
+            }
+            .setPositiveButton(R.string.food_ai_confirm_add, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+                .setOnClickListener {
+                    val selected = items.filterIndexed { index, _ -> checked[index] }
+                    if (selected.isEmpty()) {
+                        Toast.makeText(
+                            requireContext(),
+                            R.string.food_ai_select_none,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        return@setOnClickListener
+                    }
+                    dialog.dismiss()
+                    addRecognizedFoods(selected)
+                }
+        }
+        dialog.show()
+    }
+
+    private fun addRecognizedFoods(selected: List<FoodRecognitionItem>) {
+        val resolved = selected.mapNotNull { item ->
+            val match = findFood(item.name) ?: return@mapNotNull null
+            match.first to match.second
+        }
+
+        if (resolved.isEmpty()) {
+            Toast.makeText(
+                requireContext(),
+                R.string.food_ai_not_found,
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            resolved.forEach { (targetCategory, food) ->
+                val mode = targetCategory.portionMode
+                val qty = if (mode == PortionMode.PORTION) 1f else 100f
+                val unit = if (mode == PortionMode.PORTION) "份" else mode.baseUnit
+                val kcal = food.kcal.toFloat()
+                val (c, p, f) = MacroEstimator.split(targetCategory, kcal)
+
+                foodRepo.addOrIncrease(
+                    date = date,
+                    meal = meal,
+                    name = food.name,
+                    baseQty = qty,
+                    unit = unit,
+                    baseKcal = kcal,
+                    carb = c,
+                    protein = p,
+                    fat = f
+                )
+            }
+
+            val firstCategory = resolved.first().first
+            category = firstCategory
+            query = ""
+            binding.etSearch.setText("")
+            categoryAdapter.select(category)
+            renderList()
+
+            Toast.makeText(
+                requireContext(),
+                getString(R.string.food_ai_added, resolved.size),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun findFood(name: String): Pair<FoodCategory, FoodItem>? {
+        val target = name.trim()
+        if(target.isEmpty()) return null
+
+        val candidates = FoodCategory.entries
+            .filter {
+                it != FoodCategory.FREQUENT &&
+                        it != FoodCategory.FAVORITE &&
+                        it != FoodCategory.CUSTOM
+            }
+            .flatMap { cat ->
+                FoodCatalog.itemsOf(cat).map { cat to it }
+            }
+
+        return candidates.firstOrNull() { it.second.name == target }
+            ?: candidates.firstOrNull() { (_, item) ->
+                item.name.contains(target) || target.contains(item.name)
+            }
     }
 
     private fun selectMeal(target: MealType) {
@@ -316,7 +505,7 @@ class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
     private fun toast(resId: Int) {
         Toast.makeText(
             requireContext(),
-            getString(R.string.toast_coming_soon, getString(resId), getString(R.string.food_title)),
+            getString(R.string.toast_coming_soon),
             Toast.LENGTH_SHORT
         ).show()
     }

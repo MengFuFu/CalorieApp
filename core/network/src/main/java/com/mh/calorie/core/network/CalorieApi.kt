@@ -1,11 +1,14 @@
 package com.mh.calorie.core.network
 
 import kotlinx.serialization.json.JsonElement
+import okhttp3.MultipartBody
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -192,4 +195,23 @@ interface CalorieApi {
 
     @POST("api/v1/steps")
     suspend fun upsertSteps(@Body body: StepDailyRequestDto): ApiResponse<StepCountDto>
+
+    // ---------- AI 食物识别 ----------
+
+    /**
+     * @Multipart:
+     * 表示这次请求是 `multipart/form-data` 格式,
+     * 它可以同时携带：
+     * - 图片文件
+     * - 普通文本参数
+     */
+    @Multipart
+    @POST("api/v1/ai/food-recognize")
+    suspend fun recognizeFood(
+        /**
+         * `@Part` 表示它是 multipart 请求中的一个文件部分。
+         * `MultipartBody.Part` 是 Retrofit 对 “文件部分” 的封装。
+         */
+        @Part file: MultipartBody.Part
+    ): ApiResponse<FoodRecognitionResponseDto>
 }

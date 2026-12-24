@@ -23,7 +23,7 @@ object NetworkModule {
      * 真机调试：改成电脑局域网 IP，例如 http://192.168.1.100:8080/
      * 末尾斜杠不能少。
      */
-    private const val BASE_URL = "http://10.0.2.2:8080/"
+    private const val BASE_URL = "http://127.0.0.1:8080/"
 
     @Provides
     @Singleton
