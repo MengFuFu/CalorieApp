@@ -74,4 +74,6 @@
     <string name="food_ai_confirm_add">确定添加</string>
     <string name="food_ai_added">已添加 %1$d 种食物</string>
     <string name="food_ai_select_none">请至少选择一种食物</string>
+    <string name="food_ai_meta">约 %1$d g · 置信度 %2$d%%</string>
+    <string name="food_ai_not_in_library">食物库未收录，暂不能添加</string>
 </resources>

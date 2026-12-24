@@ -48,8 +48,9 @@ import com.mh.calorie.core.domain.repository.CustomFoodRepository
 import com.mh.calorie.core.domain.repository.FoodRecognitionRepository
 import com.mh.calorie.core.model.FoodRecognitionItem
 import com.mh.calorie.core.navigation.MomoRoute
-import java.io.File
-
+import android.content.DialogInterface
+import com.mh.calorie.feature.food.databinding.DialogFoodRecognitionBinding
+import com.mh.calorie.feature.food.databinding.ItemFoodRecognizedRowBinding
 /**
  * 食物库：左侧分类 + 右侧列表。
  * 底部餐次 chip 可展开餐次面板，切换的餐次就是「往哪一餐里加」。
@@ -295,22 +296,45 @@ class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
     }
 
     private fun showRecognitionResult(items: List<FoodRecognitionItem>) {
-        val names = items.map { it.name }.toTypedArray()
-        val checked = BooleanArray(items.size)
+        val dialogBinding = DialogFoodRecognitionBinding.inflate(layoutInflater)
+        val choices = items.map { item ->
+            val row = ItemFoodRecognizedRowBinding.inflate(
+                layoutInflater,
+                dialogBinding.containerRecognizedFood,
+                false
+            )
+            val match = findFood(item.name)
+
+            row.tvName.text = item.name
+            row.tvMeta.text = if (match == null) {
+                getString(R.string.food_ai_not_in_library)
+            } else {
+                getString(
+                    R.string.food_ai_meta,
+                    item.estimatedGrams.roundToInt(),
+                    (item.confidence * 100f).roundToInt()
+                )
+            }
+            row.swSelect.isEnabled = match != null
+            row.swSelect.isChecked = false
+            dialogBinding.containerRecognizedFood.addView(row.root)
+
+            RecognitionChoice(item, row, match)
+        }
 
         val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.food_ai_result_title)
-            .setMultiChoiceItems(names, checked) { _, which, isChecked ->
-                checked[which] = isChecked
-            }
+            .setView(dialogBinding.root)
             .setPositiveButton(R.string.food_ai_confirm_add, null)
             .setNegativeButton(android.R.string.cancel, null)
             .create()
 
         dialog.setOnShowListener {
-            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE)
                 .setOnClickListener {
-                    val selected = items.filterIndexed { index, _ -> checked[index] }
+                    val selected = choices
+                        .filter { it.match != null && it.row.swSelect.isChecked }
+                        .map { it.item }
+
                     if (selected.isEmpty()) {
                         Toast.makeText(
                             requireContext(),
@@ -319,12 +343,19 @@ class FoodLibraryFragment : Fragment(R.layout.fragment_food_library) {
                         ).show()
                         return@setOnClickListener
                     }
+
                     dialog.dismiss()
                     addRecognizedFoods(selected)
                 }
         }
         dialog.show()
     }
+
+    private data class RecognitionChoice(
+        val item: FoodRecognitionItem,
+        val row: ItemFoodRecognizedRowBinding,
+        val match: Pair<FoodCategory, FoodItem>?
+    )
 
     private fun addRecognizedFoods(selected: List<FoodRecognitionItem>) {
         val resolved = selected.mapNotNull { item ->
